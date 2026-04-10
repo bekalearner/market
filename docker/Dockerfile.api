@@ -1,0 +1,20 @@
+FROM node:22-alpine AS base
+RUN apk add --no-cache openssl
+WORKDIR /app
+
+# Install all deps
+COPY package.json yarn.lock ./
+COPY packages/shared-types/package.json ./packages/shared-types/
+COPY packages/shared-utils/package.json ./packages/shared-utils/
+COPY apps/api/package.json ./apps/api/
+RUN yarn install --frozen-lockfile
+
+# Copy source and build
+COPY . .
+RUN yarn workspace @market/shared-types build && yarn workspace @market/shared-utils build
+RUN npx prisma generate --schema=apps/api/prisma/schema.prisma
+RUN yarn workspace @market/api build
+
+RUN mkdir -p /app/uploads
+EXPOSE 4000
+CMD ["sh", "-c", "npx prisma migrate deploy --schema=apps/api/prisma/schema.prisma && node apps/api/dist/main.js"]

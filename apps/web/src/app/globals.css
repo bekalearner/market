@@ -1,0 +1,22 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --color-primary: 25 95% 53%;
+  --color-primary-hover: 25 95% 45%;
+  --color-primary-light: 25 95% 95%;
+}
+
+body {
+  background-color: #F5F5F5;
+  color: #1A1A1A;
+}
+
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}
+.scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}

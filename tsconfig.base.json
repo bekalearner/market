@@ -1,0 +1,24 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "lib": ["ES2022"],
+    "strict": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "forceConsistentCasingInFileNames": true,
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "declaration": true,
+    "declarationMap": true,
+    "sourceMap": true,
+    "composite": true,
+    "paths": {
+      "@market/shared-types": ["./packages/shared-types/src"],
+      "@market/shared-validators": ["./packages/shared-validators/src"],
+      "@market/shared-utils": ["./packages/shared-utils/src"]
+    }
+  },
+  "exclude": ["node_modules", "dist"]
+}

@@ -1,0 +1,29 @@
+{
+  "name": "market",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "concurrently \"yarn dev:api\" \"yarn dev:web\" \"yarn dev:admin\"",
+    "dev:api": "yarn workspace @market/api dev",
+    "dev:web": "yarn workspace @market/web dev",
+    "dev:admin": "yarn workspace @market/admin dev",
+    "dev:bot": "yarn workspace @market/bot dev",
+    "build": "yarn build:api && yarn build:web && yarn build:admin",
+    "build:api": "yarn workspace @market/api build",
+    "build:web": "yarn workspace @market/web build",
+    "build:admin": "yarn workspace @market/admin build",
+    "db:generate": "yarn workspace @market/api prisma:generate",
+    "db:migrate": "yarn workspace @market/api prisma:migrate",
+    "db:seed": "yarn workspace @market/api prisma:seed",
+    "db:push": "yarn workspace @market/api prisma:push"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.1"
+  }
+}
