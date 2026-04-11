@@ -64,7 +64,13 @@ export default function DeliveryMethodsPage() {
                 data={data?.data ?? []}
                 columns={[...deliveryMethodColumns(), actionColumn]}
                 selectable
-                renderCard={(item) => <DeliveryMethodMobileCard item={item as DeliveryMethod} />}
+                renderCard={(item) => (
+                    <DeliveryMethodMobileCard
+                      item={item as DeliveryMethod}
+                      onEdit={() => router.push(`/delivery-methods/${(item as DeliveryMethod).id}/edit`)}
+                      onDelete={() => remove((item as DeliveryMethod).id, { onSuccess: () => { handleSuccess(); toast.success('Способ доставки удалён') } })}
+                    />
+                  )}
                 onRowClick={(row: { id: string }) => router.push(`/delivery-methods/${row.id}/edit`)}
                 toolbar={(ids) => (
                   <BatchDeleteButton ids={ids} onDelete={(id) => deliveryMethodService.remove(id)} entityName="методов" onSuccess={handleSuccess} />

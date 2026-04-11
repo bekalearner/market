@@ -16,6 +16,7 @@ export const deliveryMethodDefaultValues = (dto: Nullable<DeliveryMethod>): Deli
   description: dto?.description ?? '',
   price: dto?.price ?? 0,
   freeFrom: dto?.freeFrom ?? null,
+  requiresAddress: dto?.requiresAddress ?? false,
   sortOrder: dto?.sortOrder ?? 0,
   isActive: dto?.isActive ?? true,
 })
@@ -26,6 +27,7 @@ export function deliveryMethodFormSchema() {
     description: $rules.str(),
     price: $rules.price(),
     freeFrom: z.coerce.number().nullable(),
+    requiresAddress: $rules.bool(),
     sortOrder: z.coerce.number().min(0),
     isActive: $rules.bool(),
   })

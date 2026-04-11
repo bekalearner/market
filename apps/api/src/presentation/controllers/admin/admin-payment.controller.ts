@@ -13,7 +13,7 @@ import type { IPaymentMethodRepository } from '../../../domain/content/repositor
 @ApiBearerAuth('JWT')
 @Controller('admin/payment-methods')
 @UseGuards(JwtAuthGuard, RolesGuard)
-@Roles('ADMIN', 'EDITOR')
+@Roles('EDITOR')
 export class AdminPaymentController {
   constructor(
     private readonly createMethod: CreatePaymentMethodHandler,

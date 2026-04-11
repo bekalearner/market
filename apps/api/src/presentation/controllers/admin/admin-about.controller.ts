@@ -11,7 +11,7 @@ import { AboutItemResponse, UpdateAboutDto } from '../../dto/api-response.dto';
 @ApiBearerAuth('JWT')
 @Controller('admin/about')
 @UseGuards(JwtAuthGuard, RolesGuard)
-@Roles('ADMIN', 'EDITOR')
+@Roles('EDITOR')
 export class AdminAboutController {
   constructor(
     private readonly getSettings: GetStoreSettingsHandler,

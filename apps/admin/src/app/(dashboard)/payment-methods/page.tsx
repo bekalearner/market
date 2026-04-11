@@ -64,7 +64,13 @@ export default function PaymentMethodsPage() {
                 data={data?.data ?? []}
                 columns={[...paymentMethodColumns(), actionColumn]}
                 selectable
-                renderCard={(item) => <PaymentMethodMobileCard item={item as PaymentMethod} />}
+                renderCard={(item) => (
+                    <PaymentMethodMobileCard
+                      item={item as PaymentMethod}
+                      onEdit={() => router.push(`/payment-methods/${(item as PaymentMethod).id}/edit`)}
+                      onDelete={() => remove((item as PaymentMethod).id, { onSuccess: () => { handleSuccess(); toast.success('Способ оплаты удалён') } })}
+                    />
+                  )}
                 onRowClick={(row: { id: string }) => router.push(`/payment-methods/${row.id}/edit`)}
                 toolbar={(ids) => (
                   <BatchDeleteButton ids={ids} onDelete={(id) => paymentMethodService.remove(id)} entityName="методов" onSuccess={handleSuccess} />

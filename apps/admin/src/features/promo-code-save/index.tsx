@@ -16,7 +16,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/shared/ui/shadcn/car
 import { Separator } from '@/shared/ui/shadcn/separator'
 import { Save } from 'lucide-react'
 
-type Props = { entity: Nullable<PromoCode>; onSuccess: () => void; onCancel: () => void }
+type Props = { entity: Nullable<PromoCode>; onSuccess: (createdId?: string) => void; onCancel: () => void }
 
 export default function PromoCodeSave({ entity, onSuccess, onCancel }: Props) {
   const form = useForm({ resolver: zodResolver(promoCodeFormSchema()), defaultValues: promoCodeDefaultValues(entity) })
@@ -30,9 +30,13 @@ export default function PromoCodeSave({ entity, onSuccess, onCancel }: Props) {
 
   const onSubmit = handleSubmit(async (data) => {
     try {
-      if (entity?.id) { await editMutation.mutateAsync({ id: entity.id, data }); toast.success('Промокод обновлён') }
-      else { await addMutation.mutateAsync(data as PromoCodeDataDto); toast.success('Промокод создан') }
-      if (closeRef.current) onSuccess()
+      if (entity?.id) {
+        await editMutation.mutateAsync({ id: entity.id, data }); toast.success('Промокод обновлён')
+        if (closeRef.current) onSuccess()
+      } else {
+        const created = await addMutation.mutateAsync(data as PromoCodeDataDto); toast.success('Промокод создан')
+        onSuccess(closeRef.current ? undefined : (created as { id: string })?.id)
+      }
     } catch { toast.error('Ошибка при сохранении') }
   })
 

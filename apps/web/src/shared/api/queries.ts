@@ -10,7 +10,7 @@ export type CreateOrderPayload = {
   deliveryAddress: string
   comment: string
   promoCode: string | null
-  items: { productId: string; variantId?: string; quantity: number }[]
+  items: { productId: string; quantity: number }[]
 }
 
 export type PromoValidatePayload = {

@@ -12,9 +12,9 @@ export default function NewProductPage() {
   return (
     <ProductSave
       entity={null}
-      onSuccess={() => {
+      onSuccess={(createdId) => {
         queryClient.invalidateQueries({ queryKey: productKeys.key() })
-        router.push('/products')
+        router.push(createdId ? `/products/${createdId}/edit` : '/products')
       }}
       onCancel={() => router.push('/products')}
     />

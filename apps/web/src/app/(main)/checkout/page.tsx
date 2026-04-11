@@ -15,7 +15,7 @@ import { Input } from '@/shared/ui/Input'
 import { Button } from '@/shared/ui/Button'
 import { Breadcrumbs } from '@/shared/ui/Breadcrumbs'
 import { FormItem } from '@/shared/ui/form'
-import { formatPrice } from '@/shared/lib/format'
+import { formatPrice } from '@market/shared-utils'
 import { cn } from '@/shared/lib/cn'
 
 export default function CheckoutPage() {
@@ -26,18 +26,23 @@ export default function CheckoutPage() {
   const orderMutation = useOrderCreate()
   const promoMutation = usePromoValidate()
 
-  const form = useForm<CheckoutFormData>({
-    resolver: zodResolver(checkoutFormSchema()),
-    defaultValues: checkoutDefaultValues(),
-  })
-  const { control, handleSubmit, watch, formState: { isSubmitting } } = form
-
   const [promoCode, setPromoCode] = useState('')
   const [submitted, setSubmitted] = useState(false)
   const [promoResult, setPromoResult] = useState<PromoValidationResult | null>(null)
 
+  const form = useForm<CheckoutFormData>({
+    resolver: zodResolver(checkoutFormSchema(false)),
+    defaultValues: checkoutDefaultValues(),
+  })
+  const { control, handleSubmit, watch, formState: { isSubmitting } } = form
+
   const deliveryMethodId = watch('deliveryMethodId')
   const deliveryMethod = deliveryMethods?.find((m) => m.id === deliveryMethodId)
+  const requiresAddress = deliveryMethod?.requiresAddress ?? false
+
+  useEffect(() => {
+    form.clearErrors('deliveryAddress')
+  }, [deliveryMethodId])
   const deliveryCost = deliveryMethod ? (deliveryMethod.freeFrom && subtotal() >= deliveryMethod.freeFrom ? 0 : deliveryMethod.price) : 0
   const discount = promoResult?.valid ? promoResult.discount : 0
   const total = Math.max(0, subtotal() - discount + deliveryCost)
@@ -51,11 +56,15 @@ export default function CheckoutPage() {
   }
 
   const onSubmit = handleSubmit(async (data) => {
+    if (requiresAddress && !data.deliveryAddress.trim()) {
+      form.setError('deliveryAddress', { message: 'Укажите адрес доставки' })
+      return
+    }
     try {
       const result = await orderMutation.mutateAsync({
         ...data,
         promoCode: promoResult?.valid ? promoCode : null,
-        items: items.map((i) => ({ productId: i.productId, variantId: i.variantId, quantity: i.quantity })),
+        items: items.map((i) => ({ productId: i.productId, quantity: i.quantity })),
       })
       setSubmitted(true)
       clearCart()
@@ -80,7 +89,7 @@ export default function CheckoutPage() {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <div className="lg:col-span-2 space-y-6">
             {/* Contact */}
-            <section className="rounded-xl border border-border bg-white p-6">
+            <section className="rounded-xl border border-border bg-surface p-6">
               <h2 className="flex items-center gap-2 font-bold mb-4"><span className="flex h-6 w-6 items-center justify-center rounded-full bg-primary text-white text-xs">1</span> Контактные данные</h2>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <Controller name="firstName" control={control} render={({ field, fieldState }) => (
@@ -97,7 +106,7 @@ export default function CheckoutPage() {
             </section>
 
             {/* Delivery */}
-            <section className="rounded-xl border border-border bg-white p-6">
+            <section className="rounded-xl border border-border bg-surface p-6">
               <h2 className="flex items-center gap-2 font-bold mb-4"><span className="flex h-6 w-6 items-center justify-center rounded-full bg-primary text-white text-xs">2</span> Способ доставки</h2>
               <Controller name="deliveryMethodId" control={control} render={({ field, fieldState }) => (
                 <>
@@ -115,15 +124,18 @@ export default function CheckoutPage() {
                   {fieldState.error && <p className="text-xs text-red-500 mt-1">{fieldState.error.message}</p>}
                 </>
               )} />
-              {deliveryMethod?.name?.includes('Курьер') && (
-                <Controller name="deliveryAddress" control={control} render={({ field }) => (
-                  <Input placeholder="Адрес доставки" className="mt-4" {...field} />
+              {deliveryMethod?.requiresAddress && (
+                <Controller name="deliveryAddress" control={control} render={({ field, fieldState }) => (
+                  <div className="mt-4">
+                    <Input placeholder="Адрес доставки" {...field} className={fieldState.error ? 'border-red-500' : ''} />
+                    {fieldState.error && <p className="text-xs text-red-500 mt-1">{fieldState.error.message}</p>}
+                  </div>
                 )} />
               )}
             </section>
 
             {/* Payment */}
-            <section className="rounded-xl border border-border bg-white p-6">
+            <section className="rounded-xl border border-border bg-surface p-6">
               <h2 className="flex items-center gap-2 font-bold mb-4"><span className="flex h-6 w-6 items-center justify-center rounded-full bg-primary text-white text-xs">3</span> Способ оплаты</h2>
               <Controller name="paymentMethodId" control={control} render={({ field, fieldState }) => (
                 <>
@@ -144,7 +156,7 @@ export default function CheckoutPage() {
             </section>
 
             {/* Comment */}
-            <section className="rounded-xl border border-border bg-white p-6">
+            <section className="rounded-xl border border-border bg-surface p-6">
               <h2 className="flex items-center gap-2 font-bold mb-4"><span className="flex h-6 w-6 items-center justify-center rounded-full bg-primary text-white text-xs">4</span> Комментарий</h2>
               <Controller name="comment" control={control} render={({ field }) => (
                 <textarea {...field} placeholder="Пожелания к заказу, удобное время доставки..." className="w-full rounded-lg border border-border p-3 text-sm outline-none focus:border-primary resize-none h-24" />
@@ -153,11 +165,11 @@ export default function CheckoutPage() {
           </div>
 
           {/* Sidebar */}
-          <div className="rounded-xl border border-border bg-white p-6 h-fit sticky top-32">
+          <div className="rounded-xl border border-border bg-surface p-6 h-fit sticky top-32">
             <h2 className="font-bold mb-4">Ваш заказ</h2>
             <div className="space-y-2 text-sm mb-4">
               {items.map((i) => (
-                <div key={`${i.productId}-${i.variantId}`} className="flex justify-between">
+                <div key={i.productId} className="flex justify-between">
                   <span className="text-secondary truncate mr-2">{i.name} x {i.quantity}</span>
                   <span className="shrink-0">{formatPrice(i.price * i.quantity)}</span>
                 </div>

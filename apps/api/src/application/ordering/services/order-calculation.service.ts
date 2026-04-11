@@ -8,8 +8,8 @@ import type { IDeliveryMethodRepository } from '../../../domain/content/reposito
 import { PAYMENT_METHOD_REPOSITORY } from '../../../domain/content/repositories/payment-method.repository';
 import type { IPaymentMethodRepository } from '../../../domain/content/repositories/payment-method.repository';
 
-export interface OrderItemInput { productId: string; variantId?: string; quantity: number; }
-export interface CalculatedOrderItem { productId: string; variantId: string | null; name: string; variantName: string | null; price: number; quantity: number; total: number; }
+export interface OrderItemInput { productId: string; quantity: number; }
+export interface CalculatedOrderItem { productId: string; name: string; price: number; quantity: number; total: number; }
 export interface OrderCalculation {
   items: CalculatedOrderItem[];
   subtotal: number;
@@ -42,16 +42,10 @@ export class OrderCalculationService {
       const product = products.find((p) => p.id === input.productId);
       if (!product || !product.inStock) throw new BadRequestException(`Товар "${product?.name || input.productId}" недоступен`);
 
-      let price = product.price;
-      let variantName: string | null = null;
-      if (input.variantId) {
-        const variant = product.variants.find((v) => v.id === input.variantId);
-        if (variant) { price = variant.price; variantName = variant.name; }
-      }
-
+      const price = product.price;
       const total = price * input.quantity;
       subtotal += total;
-      items.push({ productId: input.productId, variantId: input.variantId || null, name: product.name, variantName, price, quantity: input.quantity, total });
+      items.push({ productId: input.productId, name: product.name, price, quantity: input.quantity, total });
     }
 
     return { items, subtotal };

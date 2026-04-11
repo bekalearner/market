@@ -8,6 +8,7 @@ import { categoryApi, settingsApi } from '@/shared/api/queries';
 import type { Category } from '@/entities/category';
 import { MegaMenu } from '@/widgets/mega-menu/MegaMenu';
 import { SearchBar } from './SearchBar';
+import { ThemeToggle } from '@/shared/ui/ThemeToggle';
 import { useCartStore } from '@/features/cart/store';
 
 export function Header() {
@@ -22,7 +23,7 @@ export function Header() {
   const storeName = settings?.storeName || 'Market';
 
   return (
-    <header className="sticky top-0 z-50 bg-white shadow-sm">
+    <header className="sticky top-0 z-50 bg-surface shadow-sm dark:shadow-none dark:border-b dark:border-border">
       {/* ─── Top info bar (desktop only) ─── */}
       <div className="border-b border-border hidden lg:block">
         <div className="container flex items-center justify-between py-1.5 text-xs text-secondary">
@@ -61,6 +62,7 @@ export function Header() {
               <LayoutGrid className="h-3.5 w-3.5" /> Каталог
             </Link>
             <SearchBar />
+            <ThemeToggle />
             <Link href="/favorites" className="p-1.5 text-secondary hover:text-primary transition-colors" aria-label="Избранное">
               <Heart className="h-5 w-5" />
             </Link>
@@ -99,6 +101,7 @@ export function Header() {
 
           {/* Actions */}
           <div className="flex items-center gap-4 shrink-0">
+            <ThemeToggle />
             <Link href="/favorites" className="flex flex-col items-center text-xs text-secondary hover:text-primary transition-colors">
               <Heart className="h-5 w-5" />
               <span className="mt-0.5">Избранное</span>
@@ -123,12 +126,12 @@ export function Header() {
       {mobileMenuOpen && (
         <>
           <div className="fixed inset-0 top-[52px] z-40 bg-black/30 lg:hidden" onClick={() => setMobileMenuOpen(false)} />
-          <div className="lg:hidden absolute left-0 right-0 z-50 bg-white border-b shadow-lg overflow-y-auto max-h-[calc(100vh-52px)]">
+          <div className="lg:hidden absolute left-0 right-0 z-50 bg-surface border-b shadow-lg overflow-y-auto max-h-[calc(100vh-52px)]">
             <nav className="p-4 space-y-0.5">
               <p className="text-[10px] font-semibold uppercase tracking-widest text-secondary/50 px-3 pb-1">Категории</p>
               {(categories || []).map((cat: Category) => (
                 <Link key={cat.id} href={`/catalog/${cat.slug}`}
-                  className="flex items-center gap-2 rounded-lg px-3 py-2.5 text-sm hover:bg-gray-50 active:bg-gray-100 transition-colors"
+                  className="flex items-center gap-2 rounded-lg px-3 py-2.5 text-sm hover:bg-surface/50 active:bg-gray-100 transition-colors"
                   onClick={() => setMobileMenuOpen(false)}>
                   {cat.name}
                 </Link>
@@ -137,13 +140,13 @@ export function Header() {
               <div className="border-t my-2" />
               <p className="text-[10px] font-semibold uppercase tracking-widest text-secondary/50 px-3 pb-1">Информация</p>
 
-              <Link href="/delivery" className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm hover:bg-gray-50 transition-colors" onClick={() => setMobileMenuOpen(false)}>
+              <Link href="/delivery" className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm hover:bg-surface/50 transition-colors" onClick={() => setMobileMenuOpen(false)}>
                 <Truck className="h-4 w-4 text-secondary/70" /> Доставка и оплата
               </Link>
-              <Link href="/about" className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm hover:bg-gray-50 transition-colors" onClick={() => setMobileMenuOpen(false)}>
+              <Link href="/about" className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm hover:bg-surface/50 transition-colors" onClick={() => setMobileMenuOpen(false)}>
                 <Info className="h-4 w-4 text-secondary/70" /> О компании
               </Link>
-              <Link href="/contacts" className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm hover:bg-gray-50 transition-colors" onClick={() => setMobileMenuOpen(false)}>
+              <Link href="/contacts" className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm hover:bg-surface/50 transition-colors" onClick={() => setMobileMenuOpen(false)}>
                 <MessageCircle className="h-4 w-4 text-secondary/70" /> Контакты
               </Link>
 

@@ -13,6 +13,7 @@ export type DeliveryMethodDataDto = {
   description: string
   price: number
   freeFrom: Nullable<number>
+  requiresAddress: boolean
   sortOrder: number
   isActive: boolean
 }

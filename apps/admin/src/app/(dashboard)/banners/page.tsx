@@ -65,7 +65,13 @@ export default function BannersPage() {
                 data={data?.data ?? []}
                 columns={[...bannerColumns(), actionColumn]}
                 selectable
-                renderCard={(item) => <BannerMobileCard item={item as Banner} />}
+                renderCard={(item) => (
+                    <BannerMobileCard
+                      item={item as Banner}
+                      onEdit={() => router.push(`/banners/${(item as Banner).id}/edit`)}
+                      onDelete={() => remove((item as Banner).id, { onSuccess: () => { handleSuccess(); toast.success('Баннер удалён') } })}
+                    />
+                  )}
                 onRowClick={(row: { id: string }) => router.push(`/banners/${row.id}/edit`)}
                 toolbar={(ids) => (
                   <BatchDeleteButton ids={ids} onDelete={(id) => bannerService.remove(id)} entityName="баннеров" onSuccess={handleSuccess} />

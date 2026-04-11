@@ -44,7 +44,7 @@ export function HeroSlider({ banners }: { banners: Banner[] }) {
                 <h2 className="text-xl sm:text-3xl md:text-4xl font-bold mb-2 drop-shadow-lg">{banner.title}</h2>
                 {banner.subtitle && <p className="text-sm sm:text-lg opacity-90 mb-4 drop-shadow">{banner.subtitle}</p>}
                 {banner.linkUrl && (
-                  <Link href={banner.linkUrl} className="inline-block rounded-lg bg-white px-6 py-2.5 text-sm font-medium text-dark hover:bg-gray-100 transition-colors">
+                  <Link href={banner.linkUrl} className="inline-block rounded-lg bg-surface px-6 py-2.5 text-sm font-medium text-dark hover:bg-gray-100 transition-colors">
                     {banner.buttonText || 'Смотреть'}
                   </Link>
                 )}
@@ -56,15 +56,15 @@ export function HeroSlider({ banners }: { banners: Banner[] }) {
 
       {banners.length > 1 && (
         <>
-          <button onClick={prev} className="absolute left-3 top-1/2 -translate-y-1/2 rounded-full bg-white/20 backdrop-blur-sm p-2 text-white hover:bg-white/30 transition-colors">
+          <button onClick={prev} className="absolute left-3 top-1/2 -translate-y-1/2 rounded-full bg-surface/20 backdrop-blur-sm p-2 text-white hover:bg-surface/30 transition-colors">
             <ChevronLeft className="h-5 w-5" />
           </button>
-          <button onClick={next} className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full bg-white/20 backdrop-blur-sm p-2 text-white hover:bg-white/30 transition-colors">
+          <button onClick={next} className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full bg-surface/20 backdrop-blur-sm p-2 text-white hover:bg-surface/30 transition-colors">
             <ChevronRight className="h-5 w-5" />
           </button>
           <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex gap-2">
             {banners.map((_, i) => (
-              <button key={i} onClick={() => setCurrent(i)} className={cn('h-2 rounded-full transition-all', i === current ? 'w-6 bg-white' : 'w-2 bg-white/50')} />
+              <button key={i} onClick={() => setCurrent(i)} className={cn('h-2 rounded-full transition-all', i === current ? 'w-6 bg-surface' : 'w-2 bg-surface/50')} />
             ))}
           </div>
         </>

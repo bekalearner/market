@@ -1,5 +1,6 @@
 import type { ColumnDef } from '@tanstack/react-table'
 import { Badge } from '@/shared/ui/shadcn/badge'
+import { formatPrice } from '@market/shared-utils'
 import type { ProductListItem } from './types'
 
 const labelMap: Record<string, { label: string; className: string }> = {
@@ -31,9 +32,9 @@ export const productColumns = (): ColumnDef<ProductListItem, unknown>[] => [
     accessorKey: 'price',
     cell: ({ row }) => (
       <div>
-        <span className="font-medium">{row.original.price.toLocaleString('ru-RU')} сом</span>
+        <span className="font-medium">{formatPrice(row.original.price)}</span>
         {row.original.oldPrice && (
-          <span className="text-xs text-muted-foreground line-through ml-1.5">{row.original.oldPrice.toLocaleString('ru-RU')}</span>
+          <span className="text-xs text-muted-foreground line-through ml-1.5">{formatPrice(row.original.oldPrice)}</span>
         )}
       </div>
     ),

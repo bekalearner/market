@@ -1,7 +1,7 @@
 import type { PaginationParams, Nullable } from '@/shared/api/_common'
-import type { Product, ProductListItem, ProductImage, ProductAttribute, ProductVariant, ProductLabel, SeoMeta } from '@market/shared-types'
+import type { Product, ProductListItem, ProductImage, ProductAttribute, ProductLabel, SeoMeta } from '@market/shared-types'
 
-export type { Product, ProductListItem, ProductImage, ProductAttribute, ProductVariant, SeoMeta }
+export type { Product, ProductListItem, ProductImage, ProductAttribute, SeoMeta }
 export type { ProductLabel }
 
 export type ProductDtoParams = {
@@ -23,5 +23,4 @@ export type ProductDataDto = {
   meta: { title: string; description: string }
   images: Omit<ProductImage, 'id'>[]
   attributes: Omit<ProductAttribute, 'id'>[]
-  variants: Omit<ProductVariant, 'id'>[]
 }

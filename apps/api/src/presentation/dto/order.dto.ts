@@ -4,7 +4,6 @@ import { Type } from 'class-transformer';
 
 export class CreateOrderItemDto {
   @ApiProperty() @IsString() productId: string;
-  @ApiPropertyOptional() @IsOptional() @IsString() variantId?: string;
   @ApiProperty() @IsNumber() @Min(1) quantity: number;
 }
 

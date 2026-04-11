@@ -6,7 +6,7 @@ export interface Advantage {
 
 export interface AboutContent {
   description: string;
-  features: { title: string; text: string }[];
+  features: { icon?: string; title: string; text: string }[];
   stats: { value: string; label: string }[];
 }
 

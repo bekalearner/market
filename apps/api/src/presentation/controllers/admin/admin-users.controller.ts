@@ -8,7 +8,8 @@ import {
   UpdateUserHandler,
   ResetPasswordHandler,
 } from '../../../application/identity/handlers/identity.handlers';
-import { UserListResponse, UserItemResponse, ApiSuccessResponse, ApiErrorResponse, CreateUserDto, UpdateUserDto, ResetPasswordDto } from '../../dto/api-response.dto';
+import { UserListResponse, UserItemResponse, ApiSuccessResponse, ApiErrorResponse } from '../../dto/api-response.dto';
+import { CreateUserDto, UpdateUserDto } from '../../dto/user.dto';
 import { USER_REPOSITORY } from '../../../domain/identity/repositories/user.repository';
 import type { IUserRepository } from '../../../domain/identity/repositories/user.repository';
 
@@ -80,11 +81,11 @@ export class AdminUsersController {
   }
 
   @Post(':id/reset-password')
-  @ApiOperation({ summary: 'Сбросить пароль пользователя' })
-  @ApiResponse({ status: 201, description: 'Пароль сброшен', type: ApiSuccessResponse })
+  @ApiOperation({ summary: 'Сбросить пароль пользователя (генерирует временный пароль)' })
+  @ApiResponse({ status: 201, description: 'Пароль сброшен' })
   @ApiResponse({ status: 404, description: 'Пользователь не найден', type: ApiErrorResponse })
-  async resetPassword(@Param('id') id: string, @Body() body: ResetPasswordDto) {
-    return this.resetPasswordHandler.execute({ userId: id, newPassword: body.newPassword });
+  async resetPassword(@Param('id') id: string) {
+    return this.resetPasswordHandler.execute({ userId: id });
   }
 
   @Delete(':id')

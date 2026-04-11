@@ -1,5 +1,6 @@
 import type { ColumnDef } from '@tanstack/react-table'
 import { Badge } from '@/shared/ui/shadcn/badge'
+import { formatPrice } from '@market/shared-utils'
 import type { Order } from './types'
 
 export const statusLabels: Record<string, { label: string; className: string }> = {
@@ -27,7 +28,7 @@ export const orderColumns = (): ColumnDef<Order, unknown>[] => [
   {
     header: 'Сумма',
     accessorKey: 'total',
-    cell: ({ row }) => <span className="font-medium">{row.original.total.toLocaleString('ru-RU')} сом</span>,
+    cell: ({ row }) => <span className="font-medium">{formatPrice(row.original.total)}</span>,
   },
   {
     header: 'Статус',

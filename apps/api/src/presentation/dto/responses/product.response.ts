@@ -20,16 +20,7 @@ export class ProductAttributeSchema {
   @ApiPropertyOptional() attributeGroupId: string | null;
   @ApiProperty() name: string;
   @ApiProperty() value: string;
-  @ApiProperty() sortOrder: number;
-}
-
-export class ProductVariantSchema {
-  @ApiProperty() id: string;
-  @ApiProperty() name: string;
-  @ApiProperty() price: number;
-  @ApiPropertyOptional() oldPrice: number | null;
-  @ApiProperty() inStock: boolean;
-  @ApiProperty() isDefault: boolean;
+  @ApiPropertyOptional() unit: string | null;
   @ApiProperty() sortOrder: number;
 }
 
@@ -47,7 +38,6 @@ export class ProductResponse {
   @ApiProperty({ type: [String], example: ['HIT'] }) labels: string[];
   @ApiProperty({ type: [ProductImageSchema] }) images: ProductImageSchema[];
   @ApiProperty({ type: [ProductAttributeSchema] }) attributes: ProductAttributeSchema[];
-  @ApiProperty({ type: [ProductVariantSchema] }) variants: ProductVariantSchema[];
   @ApiPropertyOptional() meta: { title?: string; description?: string };
   @ApiProperty() createdAt: Date;
   @ApiProperty() updatedAt: Date;

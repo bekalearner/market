@@ -2,6 +2,7 @@ import type { Config } from 'tailwindcss';
 import typography from '@tailwindcss/typography';
 
 const config: Config = {
+  darkMode: 'class',
   content: ['./src/**/*.{js,ts,jsx,tsx,mdx}'],
   theme: {
     extend: {
@@ -11,10 +12,11 @@ const config: Config = {
           hover: 'hsl(var(--color-primary-hover))',
           light: 'hsl(var(--color-primary-light))',
         },
-        dark: '#1A1A1A',
-        secondary: '#666666',
-        border: '#E5E5E5',
-        background: '#F5F5F5',
+        dark: 'var(--color-text)',
+        secondary: 'var(--color-secondary)',
+        border: 'var(--color-border)',
+        background: 'var(--color-bg)',
+        surface: 'var(--color-surface)',
         success: '#22C55E',
         error: '#EF4444',
       },

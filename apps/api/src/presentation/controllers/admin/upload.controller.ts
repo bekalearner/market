@@ -12,7 +12,7 @@ import { UploadItemResponse, UploadMultipleResponse, ApiSuccessResponse, DeleteF
 @ApiBearerAuth('JWT')
 @Controller('admin/upload')
 @UseGuards(JwtAuthGuard, RolesGuard)
-@Roles('ADMIN', 'EDITOR')
+@Roles('EDITOR', 'SELLER')
 export class UploadController {
   constructor(private readonly storageService: StorageService) {}
 

@@ -16,15 +16,6 @@ export class CreateProductAttributeDto {
   @ApiProperty({ default: 0 }) @IsNumber() sortOrder: number;
 }
 
-export class CreateProductVariantDto {
-  @ApiProperty() @IsString() name: string;
-  @ApiProperty() @IsNumber() @Min(0) price: number;
-  @ApiPropertyOptional() @IsOptional() @IsNumber() oldPrice?: number;
-  @ApiProperty({ default: true }) @IsBoolean() inStock: boolean;
-  @ApiProperty({ default: false }) @IsBoolean() isDefault: boolean;
-  @ApiProperty({ default: 0 }) @IsNumber() sortOrder: number;
-}
-
 export class SeoMetaDto {
   @ApiPropertyOptional() @IsOptional() @IsString() title?: string;
   @ApiPropertyOptional() @IsOptional() @IsString() description?: string;
@@ -44,7 +35,6 @@ export class CreateProductDto {
   @ApiPropertyOptional({ type: SeoMetaDto }) @IsOptional() @ValidateNested() @Type(() => SeoMetaDto) meta?: SeoMetaDto;
   @ApiPropertyOptional({ type: [CreateProductImageDto] }) @IsOptional() @IsArray() @ValidateNested({ each: true }) @Type(() => CreateProductImageDto) images?: CreateProductImageDto[];
   @ApiPropertyOptional({ type: [CreateProductAttributeDto] }) @IsOptional() @IsArray() @ValidateNested({ each: true }) @Type(() => CreateProductAttributeDto) attributes?: CreateProductAttributeDto[];
-  @ApiPropertyOptional({ type: [CreateProductVariantDto] }) @IsOptional() @IsArray() @ValidateNested({ each: true }) @Type(() => CreateProductVariantDto) variants?: CreateProductVariantDto[];
   @ApiPropertyOptional({ type: [String] }) @IsOptional() @IsArray() relatedProductIds?: string[];
 }
 
@@ -61,6 +51,5 @@ export class UpdateProductDto {
   @ApiPropertyOptional({ type: SeoMetaDto }) @IsOptional() @ValidateNested() @Type(() => SeoMetaDto) meta?: SeoMetaDto;
   @ApiPropertyOptional({ type: [CreateProductImageDto] }) @IsOptional() @IsArray() images?: CreateProductImageDto[];
   @ApiPropertyOptional({ type: [CreateProductAttributeDto] }) @IsOptional() @IsArray() attributes?: CreateProductAttributeDto[];
-  @ApiPropertyOptional({ type: [CreateProductVariantDto] }) @IsOptional() @IsArray() variants?: CreateProductVariantDto[];
   @ApiPropertyOptional({ type: [String] }) @IsOptional() @IsArray() relatedProductIds?: string[];
 }

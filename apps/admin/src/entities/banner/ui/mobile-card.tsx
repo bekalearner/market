@@ -1,10 +1,17 @@
 import { Badge } from '@/shared/ui/shadcn/badge'
+import { RowActions } from '@/shared/ui/data'
 import { Image as ImageIcon } from 'lucide-react'
 import type { Banner } from '../types'
 
 const typeLabels: Record<string, string> = { HERO: 'Hero', PROMO: 'Промо' }
 
-export function BannerMobileCard({ item }: { item: Banner }) {
+type Props = {
+  item: Banner
+  onEdit?: () => void
+  onDelete?: () => void
+}
+
+export function BannerMobileCard({ item, onEdit, onDelete }: Props) {
   return (
     <div className="flex gap-3 rounded-xl border bg-card p-3 active:bg-accent/30 transition-colors">
       <div className="h-14 w-20 shrink-0 rounded-lg bg-muted overflow-hidden flex items-center justify-center">
@@ -20,6 +27,11 @@ export function BannerMobileCard({ item }: { item: Banner }) {
           <Badge variant="secondary" className="text-[10px] px-1.5 py-0">{typeLabels[item.type] ?? item.type}</Badge>
           {!item.isActive && <Badge variant="outline" className="text-[10px] px-1.5 py-0">Скрыт</Badge>}
         </div>
+      </div>
+      <div className="shrink-0">
+        {(onEdit || onDelete) && (
+          <RowActions onEdit={onEdit} onDelete={onDelete} deleteTitle="Удалить баннер?" />
+        )}
       </div>
     </div>
   )

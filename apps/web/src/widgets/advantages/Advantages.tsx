@@ -18,7 +18,7 @@ export function Advantages() {
       {features.map((item, i) => {
         const Icon = featureIcons[i % featureIcons.length];
         return (
-          <div key={item.title} className="flex flex-col items-center text-center p-4 rounded-xl bg-white border border-border">
+          <div key={item.title} className="flex flex-col items-center text-center p-4 rounded-xl bg-surface border border-border">
             <Icon className="h-8 w-8 text-primary mb-2" />
             <h3 className="font-medium text-sm">{item.title}</h3>
             <p className="text-xs text-secondary mt-1">{item.text}</p>

@@ -1,7 +1,27 @@
-export type Role = 'VIEWER' | 'EDITOR' | 'ADMIN';
+export type Role = 'SELLER' | 'EDITOR' | 'ADMIN' | 'SUPERADMIN';
 
-const ROLE_LEVEL: Record<string, number> = { VIEWER: 0, EDITOR: 1, ADMIN: 2 };
+export const ROLE_OPTIONS: { label: string; value: Role }[] = [
+  { label: 'Супер-админ', value: 'SUPERADMIN' },
+  { label: 'Админ', value: 'ADMIN' },
+  { label: 'Редактор', value: 'EDITOR' },
+  { label: 'Продавец', value: 'SELLER' },
+]
 
-export function hasAccess(userRole: string, minRole: Role = 'VIEWER'): boolean {
-  return (ROLE_LEVEL[userRole] ?? 0) >= (ROLE_LEVEL[minRole] ?? 0);
+export const ROLE_LABELS: Record<Role, string> = {
+  SUPERADMIN: 'Супер-админ',
+  ADMIN: 'Админ',
+  EDITOR: 'Редактор',
+  SELLER: 'Продавец',
+}
+
+/**
+ * Проверка доступа к ресурсу.
+ * SUPERADMIN и ADMIN имеют доступ ко всему.
+ * Для остальных — проверяем вхождение роли в список разрешённых.
+ */
+export function hasAccess(userRole: string, allowedRoles?: Role | Role[]): boolean {
+  if (userRole === 'SUPERADMIN' || userRole === 'ADMIN') return true;
+  if (!allowedRoles) return true;
+  const roles = Array.isArray(allowedRoles) ? allowedRoles : [allowedRoles];
+  return roles.includes(userRole as Role);
 }

@@ -17,7 +17,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/shared/ui/shadcn/car
 import { Separator } from '@/shared/ui/shadcn/separator'
 import { Save } from 'lucide-react'
 
-type Props = { entity: Nullable<Faq>; onSuccess: () => void; onCancel: () => void }
+type Props = { entity: Nullable<Faq>; onSuccess: (createdId?: string) => void; onCancel: () => void }
 
 export default function FaqSave({ entity, onSuccess, onCancel }: Props) {
   const form = useForm({ resolver: zodResolver(faqFormSchema()), defaultValues: faqDefaultValues(entity) })
@@ -31,9 +31,13 @@ export default function FaqSave({ entity, onSuccess, onCancel }: Props) {
 
   const onSubmit = handleSubmit(async (data) => {
     try {
-      if (entity?.id) { await editMutation.mutateAsync({ id: entity.id, data }); toast.success('FAQ обновлён') }
-      else { await addMutation.mutateAsync(data); toast.success('FAQ создан') }
-      if (closeRef.current) onSuccess()
+      if (entity?.id) {
+        await editMutation.mutateAsync({ id: entity.id, data }); toast.success('FAQ обновлён')
+        if (closeRef.current) onSuccess()
+      } else {
+        const created = await addMutation.mutateAsync(data); toast.success('FAQ создан')
+        onSuccess(closeRef.current ? undefined : (created as { id: string })?.id)
+      }
     } catch { toast.error('Ошибка при сохранении') }
   })
 

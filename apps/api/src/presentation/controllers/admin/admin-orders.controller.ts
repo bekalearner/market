@@ -13,7 +13,7 @@ import type { IOrderRepository } from '../../../domain/ordering/repositories/ord
 @ApiBearerAuth('JWT')
 @Controller('admin/orders')
 @UseGuards(JwtAuthGuard, RolesGuard)
-@Roles('ADMIN', 'EDITOR', 'VIEWER')
+@Roles('SELLER')
 export class AdminOrdersController {
   constructor(
     private readonly listOrders: ListOrdersHandler,

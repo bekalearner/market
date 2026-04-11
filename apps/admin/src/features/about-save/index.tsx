@@ -5,7 +5,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import { Plus, Trash2, Save, Building2, BarChart3, Star } from 'lucide-react'
 import { api } from '@/shared/api/client'
-import { FormItem } from '@/shared/ui/form'
+import { IconPicker } from '@/shared/ui/form'
 import { Input } from '@/shared/ui/shadcn/input'
 import { Textarea } from '@/shared/ui/shadcn/textarea'
 import { Button } from '@/shared/ui/shadcn/button'
@@ -14,7 +14,7 @@ import { Skeleton } from '@/shared/ui/shadcn/skeleton'
 
 type AboutForm = {
   description: string
-  features: { title: string; text: string }[]
+  features: { icon: string; title: string; text: string }[]
   stats: { value: string; label: string }[]
 }
 
@@ -30,7 +30,17 @@ export default function AboutSave() {
   const { data, isLoading } = useQuery({ queryKey: ['admin-about'], queryFn: aboutApi.get })
   const mutation = useMutation({ mutationFn: aboutApi.update })
 
-  const about: AboutForm = data ? { description: data.description ?? '', features: data.features ?? [], stats: data.stats ?? [] } : emptyForm
+  const about: AboutForm = data
+    ? {
+        description: data.description ?? '',
+        features: (data.features ?? []).map((f: Record<string, string>) => ({
+          icon: f.icon ?? '',
+          title: f.title ?? '',
+          text: f.text ?? '',
+        })),
+        stats: data.stats ?? [],
+      }
+    : emptyForm
 
   const form = useForm<AboutForm>({ defaultValues: about, values: about })
   const { control, handleSubmit, formState: { isSubmitting } } = form
@@ -74,7 +84,7 @@ export default function AboutSave() {
           <Card>
             <CardHeader className="flex flex-row items-center justify-between space-y-0">
               <CardTitle className="flex items-center gap-2"><Star className="h-4 w-4" /> Преимущества</CardTitle>
-              <Button type="button" variant="outline" size="sm" onClick={() => features.append({ title: '', text: '' })}>
+              <Button type="button" variant="outline" size="sm" onClick={() => features.append({ icon: '', title: '', text: '' })}>
                 <Plus className="h-3.5 w-3.5" /> Добавить
               </Button>
             </CardHeader>
@@ -86,6 +96,15 @@ export default function AboutSave() {
                   {features.fields.map((f, i) => (
                     <div key={f.id} className="rounded-lg border p-3 space-y-2">
                       <div className="flex gap-2">
+                        <Controller
+                          name={`features.${i}.icon`}
+                          control={control}
+                          render={({ field }) => (
+                            <div className="w-48 shrink-0">
+                              <IconPicker value={field.value} onChange={field.onChange} />
+                            </div>
+                          )}
+                        />
                         <Controller name={`features.${i}.title`} control={control} render={({ field }) => (
                           <Input {...field} placeholder="Заголовок" className="font-medium" />
                         )} />

@@ -122,11 +122,17 @@ export class UpdateUserHandler {
     @Inject(USER_REPOSITORY) private readonly userRepo: IUserRepository,
   ) {}
 
-  async execute(data: { id: string; displayName?: string; role?: string; isActive?: boolean }) {
+  async execute(data: { id: string; username?: string; displayName?: string; role?: string; isActive?: boolean }) {
     const user = await this.userRepo.findById(data.id);
     if (!user) throw new UserNotFoundException(data.id);
 
+    if (data.username && data.username !== user.username) {
+      const existing = await this.userRepo.findByUsername(data.username);
+      if (existing) throw new ConflictException('Пользователь с таким логином уже существует');
+    }
+
     const updates: Partial<UserEntity> = {};
+    if (data.username !== undefined) updates.username = data.username;
     if (data.displayName !== undefined) updates.displayName = data.displayName;
     if (data.role !== undefined) updates.role = data.role as UserRoleType;
     if (data.isActive !== undefined) updates.isActive = data.isActive;
@@ -170,15 +176,19 @@ export class ResetPasswordHandler {
     @Inject(USER_REPOSITORY) private readonly userRepo: IUserRepository,
   ) {}
 
-  async execute(data: { userId: string; newPassword: string }) {
+  async execute(data: { userId: string }) {
     const user = await this.userRepo.findById(data.userId);
     if (!user) throw new UserNotFoundException(data.userId);
 
-    const newHash = await bcrypt.hash(data.newPassword, 10);
+    // Генерируем случайный 8-символьный пароль
+    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789';
+    const tempPassword = Array.from({ length: 8 }, () => chars[Math.floor(Math.random() * chars.length)]).join('');
+
+    const newHash = await bcrypt.hash(tempPassword, 10);
     user.resetPassword(newHash);
     await this.userRepo.update(user.id, { passwordHash: user.passwordHash, mustChangePass: true });
 
-    return { success: true, tempPassword: data.newPassword };
+    return { success: true, tempPassword };
   }
 }
 

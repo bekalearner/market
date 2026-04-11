@@ -3,6 +3,7 @@ import { IsOptional, IsString, IsArray, ValidateNested } from 'class-validator';
 import { Type } from 'class-transformer';
 
 export class AboutFeatureSchema {
+  @ApiPropertyOptional({ example: 'Truck' }) @IsOptional() @IsString() icon?: string;
   @ApiProperty({ example: 'Быстрая доставка' }) @IsString() title: string;
   @ApiProperty({ example: 'По Бишкеку за 1-2 дня' }) @IsString() text: string;
 }

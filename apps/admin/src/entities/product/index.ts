@@ -1,4 +1,4 @@
-export type { Product, ProductListItem, ProductImage, ProductAttribute, ProductVariant, ProductLabel, SeoMeta, ProductDtoParams, ProductDataDto } from './types'
+export type { Product, ProductListItem, ProductImage, ProductAttribute, ProductLabel, SeoMeta, ProductDtoParams, ProductDataDto } from './types'
 export { productKeys, useProductListOptions, useProductGetOneQuery, useProductAdd, useProductEdit, useProductDelete, productParams, productDefaultValues, productFormSchema } from './model'
 export { productService } from './api/service'
 export { productColumns } from './columns'

@@ -92,7 +92,7 @@ export default function CatalogRootView() {
       <h1 className="text-2xl font-bold mb-6">Каталог</h1>
       <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
         {(categories || []).map((cat: Category) => (
-          <Link key={cat.id} href={`/catalog/${cat.slug}`} className="rounded-xl border border-border bg-white p-4 hover:border-primary transition-colors">
+          <Link key={cat.id} href={`/catalog/${cat.slug}`} className="rounded-xl border border-border bg-surface p-4 hover:border-primary transition-colors">
             <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary-light mb-2">
               <DynamicIcon name={cat.icon} className="h-5 w-5 text-primary" fallback={<span className="text-sm font-bold text-primary">{cat.name[0]}</span>} />
             </div>

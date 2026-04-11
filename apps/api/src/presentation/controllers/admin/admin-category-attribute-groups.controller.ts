@@ -8,9 +8,9 @@ import { SyncCategoryAttributeGroupsDto } from '../../dto/attribute-group.dto';
 
 @ApiTags('Admin / Category AttributeGroups')
 @ApiBearerAuth('JWT')
-@Controller('admin/categories/:categoryId/attribute-groups')
+@Controller('admin/categories/:categoryId/spec-groups')
 @UseGuards(JwtAuthGuard, RolesGuard)
-@Roles('ADMIN', 'EDITOR')
+@Roles('EDITOR')
 export class AdminCategoryAttributeGroupsController {
   constructor(
     private readonly getCategoryGroups: GetCategoryAttributeGroupsHandler,

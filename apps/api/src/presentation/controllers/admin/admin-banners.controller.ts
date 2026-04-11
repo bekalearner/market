@@ -13,7 +13,7 @@ import type { IBannerRepository } from '../../../domain/content/repositories/ban
 @ApiBearerAuth('JWT')
 @Controller('admin/banners')
 @UseGuards(JwtAuthGuard, RolesGuard)
-@Roles('ADMIN', 'EDITOR')
+@Roles('EDITOR')
 export class AdminBannersController {
   constructor(
     private readonly createBanner: CreateBannerHandler,

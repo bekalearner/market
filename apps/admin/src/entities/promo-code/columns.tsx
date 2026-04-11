@@ -1,12 +1,13 @@
 import type { ColumnDef } from '@tanstack/react-table'
 import { Badge } from '@/shared/ui/shadcn/badge'
+import { formatPrice } from '@market/shared-utils'
 import type { PromoCode } from './types'
 
 export const promoCodeColumns = (): ColumnDef<PromoCode, unknown>[] => [
   { header: 'Код', accessorKey: 'code', cell: ({ row }) => <span className="font-mono font-medium">{row.original.code}</span> },
   {
     header: 'Скидка',
-    cell: ({ row }) => row.original.discountType === 'PERCENTAGE' ? `${row.original.discountValue}%` : `${row.original.discountValue.toLocaleString('ru-RU')} сом`,
+    cell: ({ row }) => row.original.discountType === 'PERCENTAGE' ? `${row.original.discountValue}%` : formatPrice(row.original.discountValue),
   },
   { header: 'Использований', cell: ({ row }) => `${row.original.usageCount}${row.original.usageLimit ? ` / ${row.original.usageLimit}` : ''}` },
   {

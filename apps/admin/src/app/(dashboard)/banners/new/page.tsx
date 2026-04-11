@@ -12,9 +12,9 @@ export default function NewBannerPage() {
   return (
     <BannerSave
       entity={null}
-      onSuccess={() => {
+      onSuccess={(createdId) => {
         queryClient.invalidateQueries({ queryKey: bannerKeys.key() })
-        router.push('/banners')
+        router.push(createdId ? `/banners/${createdId}/edit` : '/banners')
       }}
       onCancel={() => router.push('/banners')}
     />

@@ -18,7 +18,7 @@ export function MegaMenu({ categories, onClose }: MegaMenuProps) {
   return (
     <>
       <div className="fixed inset-0 z-40 bg-black/20" onClick={onClose} />
-      <div className="absolute left-0 right-0 z-50 border-b border-border bg-white shadow-lg">
+      <div className="absolute left-0 right-0 z-50 border-b border-border bg-surface shadow-lg">
         <div className="container flex">
           {/* Left sidebar */}
           <div className="w-64 shrink-0 border-r border-border py-4">
@@ -29,7 +29,7 @@ export function MegaMenu({ categories, onClose }: MegaMenuProps) {
                 onClick={() => { onClose(); }}
                 className={cn(
                   'flex w-full items-center justify-between px-4 py-2.5 text-sm transition-colors',
-                  activeId === cat.id ? 'bg-primary-light text-primary font-medium' : 'hover:bg-gray-50',
+                  activeId === cat.id ? 'bg-primary-light text-primary font-medium' : 'hover:bg-surface/50',
                 )}
               >
                 <Link href={`/catalog/${cat.slug}`} onClick={onClose} className="flex items-center gap-3 flex-1">

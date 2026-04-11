@@ -12,7 +12,7 @@ import { Breadcrumbs } from '@/shared/ui/Breadcrumbs'
 import { Pagination } from '@/shared/ui/Pagination'
 import { useDebounce } from '@/shared/hooks/useDebounce'
 import { productApi } from '@/shared/api/queries'
-import { formatPrice } from '@/shared/lib/format'
+import { formatPrice } from '@market/shared-utils'
 
 function SearchResults() {
   const searchParams = useSearchParams()
@@ -81,7 +81,7 @@ function SearchResults() {
               onChange={(e) => setInputValue(e.target.value)}
               onFocus={() => { if (suggestions.length > 0 && inputValue !== q) setShowSuggestions(true) }}
               placeholder="Искать товары..."
-              className="w-full rounded-l-lg border border-border bg-white px-4 py-2.5 text-sm outline-none focus:border-primary"
+              className="w-full rounded-l-lg border border-border bg-surface px-4 py-2.5 text-sm outline-none focus:border-primary"
             />
             <button type="submit" className="rounded-r-lg bg-primary px-4 text-white hover:bg-primary-hover transition-colors">
               {loadingSuggestions ? <Loader2 className="h-5 w-5 animate-spin" /> : <Search className="h-5 w-5" />}
@@ -90,9 +90,9 @@ function SearchResults() {
 
           {/* Live suggestions dropdown */}
           {showSuggestions && suggestions.length > 0 && (
-            <div className="absolute top-full left-0 right-0 z-50 mt-1 rounded-xl border border-border bg-white shadow-xl overflow-hidden">
+            <div className="absolute top-full left-0 right-0 z-50 mt-1 rounded-xl border border-border bg-surface shadow-xl overflow-hidden">
               {suggestions.map((p) => (
-                <button key={p.id} type="button" onClick={() => goToProduct(p.id)} className="flex items-center gap-3 px-4 py-3 hover:bg-gray-50 transition-colors w-full text-left">
+                <button key={p.id} type="button" onClick={() => goToProduct(p.id)} className="flex items-center gap-3 px-4 py-3 hover:bg-surface/50 transition-colors w-full text-left">
                   <div className="h-10 w-10 shrink-0 rounded-lg bg-gray-100 overflow-hidden">
                     {p.image?.url && <Image src={p.image.url} alt={p.name} width={40} height={40} className="h-full w-full object-cover" />}
                   </div>
@@ -102,7 +102,7 @@ function SearchResults() {
                   </div>
                 </button>
               ))}
-              <button type="button" onClick={handleSubmit as () => void} className="block w-full border-t px-4 py-3 text-center text-sm font-medium text-primary hover:bg-gray-50 transition-colors">
+              <button type="button" onClick={handleSubmit as () => void} className="block w-full border-t px-4 py-3 text-center text-sm font-medium text-primary hover:bg-surface/50 transition-colors">
                 Показать все результаты
               </button>
             </div>

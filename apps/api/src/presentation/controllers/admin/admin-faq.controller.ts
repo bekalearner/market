@@ -13,7 +13,7 @@ import { FaqListResponse, FaqItemResponse, ApiSuccessResponse, ApiErrorResponse 
 @ApiBearerAuth('JWT')
 @Controller('admin/faq')
 @UseGuards(JwtAuthGuard, RolesGuard)
-@Roles('ADMIN', 'EDITOR')
+@Roles('EDITOR')
 export class AdminFaqController {
   constructor(@Inject(FAQ_REPOSITORY) private readonly repo: IFaqRepository) {}
 

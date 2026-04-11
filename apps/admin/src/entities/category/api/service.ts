@@ -12,4 +12,8 @@ export const categoryService = {
     api.delete(`/admin/categories/${id}`).then(() => undefined),
   reorder: (items: { id: string; sortOrder: number }[]): Promise<void> =>
     api.patch('/admin/categories/reorder', { items }).then(() => undefined),
+  getSpecGroups: (categoryId: string) =>
+    api.get(`/admin/categories/${categoryId}/spec-groups`).then((r) => r.data.data ?? r.data),
+  syncSpecGroups: (categoryId: string, groups: { attributeGroupId: string; sortOrder: number }[]) =>
+    api.put(`/admin/categories/${categoryId}/spec-groups`, { groups }).then((r) => r.data.data ?? r.data),
 }

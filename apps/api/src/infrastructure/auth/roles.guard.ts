@@ -11,13 +11,18 @@ export class RolesGuard implements CanActivate {
       context.getHandler(),
       context.getClass(),
     ]);
-    if (!requiredRoles) {
-      return true;
-    }
+    if (!requiredRoles) return true;
+
     const { user } = context.switchToHttp().getRequest();
-    if (!user || !requiredRoles.includes(user.role)) {
+    if (!user) throw new ForbiddenException('Недостаточно прав');
+
+    // SUPERADMIN и ADMIN всегда имеют полный доступ
+    if (user.role === 'SUPERADMIN' || user.role === 'ADMIN') return true;
+
+    if (!requiredRoles.includes(user.role)) {
       throw new ForbiddenException('Недостаточно прав');
     }
+
     return true;
   }
 }

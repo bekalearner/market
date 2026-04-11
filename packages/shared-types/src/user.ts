@@ -1,7 +1,8 @@
 export enum UserRole {
+  SUPERADMIN = 'SUPERADMIN',
   ADMIN = 'ADMIN',
   EDITOR = 'EDITOR',
-  VIEWER = 'VIEWER',
+  SELLER = 'SELLER',
 }
 
 export interface User {

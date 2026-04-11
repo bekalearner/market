@@ -135,7 +135,7 @@ export default function CatalogView() {
                       setFilter(paramKey, next.join(','))
                     }}
                     className="rounded border-border text-primary focus:ring-primary shrink-0" />
-                  <span className="truncate">{fv.value}</span>
+                  <span className="truncate">{fv.value}{fg.unit ? ` ${fg.unit}` : ''}</span>
                   <span className="text-gray-400 text-xs ml-auto shrink-0">({fv.count})</span>
                 </label>
               ))}
@@ -213,7 +213,7 @@ export default function CatalogView() {
         </div>
         <button
           onClick={() => setMobileFiltersOpen(true)}
-          className="lg:hidden flex items-center gap-1.5 rounded-lg border border-border px-3 py-1.5 text-sm hover:bg-gray-50 transition-colors"
+          className="lg:hidden flex items-center gap-1.5 rounded-lg border border-border px-3 py-1.5 text-sm hover:bg-surface/50 transition-colors"
         >
           <SlidersHorizontal className="h-4 w-4" />
           Фильтры
@@ -258,7 +258,7 @@ export default function CatalogView() {
       {mobileFiltersOpen && (
         <>
           <div className="fixed inset-0 z-50 bg-black/50 lg:hidden" onClick={() => setMobileFiltersOpen(false)} />
-          <div className="fixed inset-y-0 right-0 z-50 w-[85vw] max-w-sm bg-white shadow-xl lg:hidden flex flex-col">
+          <div className="fixed inset-y-0 right-0 z-50 w-[85vw] max-w-sm bg-surface shadow-xl lg:hidden flex flex-col">
             <div className="flex items-center justify-between border-b px-4 py-3 shrink-0">
               <h2 className="font-semibold">Фильтры</h2>
               <button onClick={() => setMobileFiltersOpen(false)} className="rounded-lg p-1 hover:bg-gray-100">

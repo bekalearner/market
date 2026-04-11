@@ -12,9 +12,9 @@ export default function NewPromoCodePage() {
   return (
     <PromoCodeSave
       entity={null}
-      onSuccess={() => {
+      onSuccess={(createdId) => {
         queryClient.invalidateQueries({ queryKey: promoCodeKeys.key() })
-        router.push('/promotions/promo-codes')
+        router.push(createdId ? `/promotions/promo-codes/${createdId}/edit` : '/promotions/promo-codes')
       }}
       onCancel={() => router.push('/promotions/promo-codes')}
     />

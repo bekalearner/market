@@ -50,7 +50,13 @@ export default function PromoCodesPage() {
             data={data?.data ?? []}
             columns={[...promoCodeColumns(), actionColumn]}
             selectable
-            renderCard={(item) => <PromoCodeMobileCard item={item as PromoCode} />}
+            renderCard={(item) => (
+                <PromoCodeMobileCard
+                  item={item as PromoCode}
+                  onEdit={() => router.push(`/promotions/promo-codes/${(item as PromoCode).id}/edit`)}
+                  onDelete={() => remove((item as PromoCode).id, { onSuccess: () => { ref.current?.refreshList(); toast.success('Промокод удалён') } })}
+                />
+              )}
             onRowClick={(row: { id: string }) => router.push(`/promotions/promo-codes/${row.id}/edit`)}
             toolbar={(ids) => (
               <BatchDeleteButton ids={ids} onDelete={(id) => promoCodeService.remove(id)} entityName="промокодов" onSuccess={() => { ref.current?.refreshList(); toast.success(`Удалено: ${ids.length}`) }} />

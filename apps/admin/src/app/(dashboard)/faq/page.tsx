@@ -57,7 +57,13 @@ export default function FaqPage() {
               </Suspense>
             </FilterWrapper>
             {isLoading ? <div className="space-y-2">{Array.from({ length: 5 }).map((_, i) => <Skeleton key={i} className="h-[72px] md:h-12 w-full rounded-xl" />)}</div> : (
-              <DataTable data={data?.data ?? []} columns={[...faqColumns(), actionColumn]} selectable renderCard={(item) => <FaqMobileCard item={item as Faq} />} onRowClick={(row: { id: string }) => router.push(`/faq/${row.id}/edit`)}
+              <DataTable data={data?.data ?? []} columns={[...faqColumns(), actionColumn]} selectable renderCard={(item) => (
+                  <FaqMobileCard
+                    item={item as Faq}
+                    onEdit={() => router.push(`/faq/${(item as Faq).id}/edit`)}
+                    onDelete={() => remove((item as Faq).id, { onSuccess: () => { handleSuccess(); toast.success('Вопрос удалён') } })}
+                  />
+                )} onRowClick={(row: { id: string }) => router.push(`/faq/${row.id}/edit`)}
                 toolbar={(ids) => <BatchDeleteButton ids={ids} onDelete={(id) => faqService.remove(id)} entityName="вопросов" onSuccess={handleSuccess} />} />
             )}
           </>

@@ -17,7 +17,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/shared/ui/shadcn/car
 import { Separator } from '@/shared/ui/shadcn/separator'
 import { Save } from 'lucide-react'
 
-type Props = { entity: Nullable<PaymentMethod>; onSuccess: () => void; onCancel: () => void }
+type Props = { entity: Nullable<PaymentMethod>; onSuccess: (createdId?: string) => void; onCancel: () => void }
 
 export default function PaymentMethodSave({ entity, onSuccess, onCancel }: Props) {
   const form = useForm({ resolver: zodResolver(paymentMethodFormSchema()), defaultValues: paymentMethodDefaultValues(entity) })
@@ -31,9 +31,13 @@ export default function PaymentMethodSave({ entity, onSuccess, onCancel }: Props
 
   const onSubmit = handleSubmit(async (data) => {
     try {
-      if (entity?.id) { await editMutation.mutateAsync({ id: entity.id, data }); toast.success('Метод оплаты обновлён') }
-      else { await addMutation.mutateAsync(data as PaymentMethodDataDto); toast.success('Метод оплаты создан') }
-      if (closeRef.current) onSuccess()
+      if (entity?.id) {
+        await editMutation.mutateAsync({ id: entity.id, data }); toast.success('Метод оплаты обновлён')
+        if (closeRef.current) onSuccess()
+      } else {
+        const created = await addMutation.mutateAsync(data as PaymentMethodDataDto); toast.success('Метод оплаты создан')
+        onSuccess(closeRef.current ? undefined : (created as { id: string })?.id)
+      }
     } catch { toast.error('Ошибка при сохранении') }
   })
 

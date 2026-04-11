@@ -12,9 +12,9 @@ export default function NewDeliveryMethodPage() {
   return (
     <DeliveryMethodSave
       entity={null}
-      onSuccess={() => {
+      onSuccess={(createdId) => {
         queryClient.invalidateQueries({ queryKey: deliveryMethodKeys.key() })
-        router.push('/delivery-methods')
+        router.push(createdId ? `/delivery-methods/${createdId}/edit` : '/delivery-methods')
       }}
       onCancel={() => router.push('/delivery-methods')}
     />

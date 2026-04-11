@@ -38,7 +38,7 @@ function typeUsesValues(t: string): boolean {
   return t === 'SELECT'
 }
 
-type Props = { entity: Nullable<AttributeGroup>; onSuccess: () => void; onCancel: () => void }
+type Props = { entity: Nullable<AttributeGroup>; onSuccess: (createdId?: string) => void; onCancel: () => void }
 
 export default function AttributeGroupSave({ entity, onSuccess, onCancel }: Props) {
   const form = useForm({ resolver: zodResolver(attributeGroupFormSchema()), defaultValues: attributeGroupDefaultValues(entity) })
@@ -98,12 +98,13 @@ export default function AttributeGroupSave({ entity, onSuccess, onCancel }: Prop
     try {
       if (entity?.id) {
         await editMutation.mutateAsync({ id: entity.id, data })
-        toast.success('Группа атрибутов обновлена')
+        toast.success('Характеристика обновлена')
+        if (closeRef.current) onSuccess()
       } else {
-        await addMutation.mutateAsync(data as AttributeGroupDataDto)
-        toast.success('Группа атрибутов создана')
+        const created = await addMutation.mutateAsync(data as AttributeGroupDataDto)
+        toast.success('Характеристика создана')
+        onSuccess(closeRef.current ? undefined : (created as { id: string })?.id)
       }
-      if (closeRef.current) onSuccess()
     } catch {
       toast.error('Ошибка при сохранении')
     }
@@ -119,7 +120,7 @@ export default function AttributeGroupSave({ entity, onSuccess, onCancel }: Prop
           <div className="flex items-center gap-2 min-w-0">
             <Button type="button" variant="outline" size="sm" onClick={onCancel}>Назад</Button>
             <Separator orientation="vertical" className="h-5 hidden sm:block" />
-            <span className="text-sm text-muted-foreground truncate hidden sm:block">{entity ? 'Редактирование' : 'Новая группа атрибутов'}</span>
+            <span className="text-sm text-muted-foreground truncate hidden sm:block">{entity ? 'Редактирование' : 'Новая характеристика'}</span>
           </div>
           <div className="flex items-center gap-2 shrink-0">
             <Button type="submit" variant="outline" size="sm" disabled={isSubmitting} onClick={() => { closeRef.current = false }} className="hidden sm:inline-flex">
@@ -216,7 +217,7 @@ export default function AttributeGroupSave({ entity, onSuccess, onCancel }: Prop
                 )}
 
                 {showValues && values.length === 0 && (
-                  <p className="text-sm text-muted-foreground text-center py-4">Добавьте варианты значений для этого атрибута</p>
+                  <p className="text-sm text-muted-foreground text-center py-4">Добавьте варианты значений для этой характеристики</p>
                 )}
               </CardContent>
             </Card>
@@ -229,7 +230,7 @@ export default function AttributeGroupSave({ entity, onSuccess, onCancel }: Prop
             <CardContent>
               <div className="rounded-lg border bg-muted/30 p-3 space-y-2">
                 <Label className="text-sm font-medium">
-                  {watch('name') || 'Название атрибута'}
+                  {watch('name') || 'Название характеристики'}
                   {watch('unit') && <span className="text-muted-foreground ml-1">({watch('unit')})</span>}
                 </Label>
                 {type === 'SELECT' ? (
@@ -247,7 +248,7 @@ export default function AttributeGroupSave({ entity, onSuccess, onCancel }: Prop
                   <Input placeholder="Введите текст..." disabled className="bg-background" />
                 )}
               </div>
-              <p className="text-xs text-muted-foreground mt-2">Так атрибут будет выглядеть в форме товара</p>
+              <p className="text-xs text-muted-foreground mt-2">Так характеристика будет выглядеть в форме товара</p>
             </CardContent>
           </Card>
 
@@ -258,7 +259,7 @@ export default function AttributeGroupSave({ entity, onSuccess, onCancel }: Prop
                 <div className="flex items-center justify-between">
                   <div>
                     <Label>Использовать как фильтр</Label>
-                    <p className="text-xs text-muted-foreground mt-0.5">Покупатели смогут фильтровать по этому атрибуту</p>
+                    <p className="text-xs text-muted-foreground mt-0.5">Покупатели смогут фильтровать по этой характеристике</p>
                   </div>
                   <Switch checked={field.value} onCheckedChange={field.onChange} />
                 </div>

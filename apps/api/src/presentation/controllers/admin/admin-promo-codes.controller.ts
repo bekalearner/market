@@ -13,7 +13,7 @@ import type { IPromoCodeRepository } from '../../../domain/promotion/repositorie
 @ApiBearerAuth('JWT')
 @Controller('admin/promo-codes')
 @UseGuards(JwtAuthGuard, RolesGuard)
-@Roles('ADMIN', 'EDITOR')
+@Roles('EDITOR')
 export class AdminPromoCodesController {
   constructor(
     private readonly listPromoCodes: ListPromoCodesHandler,

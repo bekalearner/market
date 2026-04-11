@@ -27,7 +27,7 @@ export default function DeliveryView() {
         {(deliveryMethods || []).map((m: DeliveryMethod, i: number) => {
           const Icon = icons[i] || Truck;
           return (
-            <div key={m.id} className="rounded-xl border border-border bg-white p-5">
+            <div key={m.id} className="rounded-xl border border-border bg-surface p-5">
               <Icon className="h-8 w-8 text-primary mb-3" />
               <h3 className="font-bold">{m.name}</h3>
               <p className="text-sm text-secondary mt-1">{m.price > 0 ? `${m.price} сом` : 'Бесплатно'}{m.freeFrom ? `, бесплатно от ${m.freeFrom} сом` : ''}</p>
@@ -40,7 +40,7 @@ export default function DeliveryView() {
       <h2 className="text-lg font-bold mb-4">Способы оплаты</h2>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-8">
         {(paymentMethods || []).map((m: PaymentMethod, i: number) => (
-          <div key={m.id} className="rounded-xl border border-border bg-white p-5">
+          <div key={m.id} className="rounded-xl border border-border bg-surface p-5">
             {i === 0 ? <Banknote className="h-8 w-8 text-primary mb-3" /> : <Smartphone className="h-8 w-8 text-primary mb-3" />}
             <h3 className="font-bold">{m.name}</h3>
             {m.description && <p className="text-sm text-secondary mt-1">{m.description}</p>}
@@ -51,7 +51,7 @@ export default function DeliveryView() {
       <h2 className="text-lg font-bold mb-4">Часто задаваемые вопросы</h2>
       <div className="space-y-2">
         {faqs.map((faq: Faq, i: number) => (
-          <div key={faq.id || i} className="border border-border rounded-lg bg-white overflow-hidden">
+          <div key={faq.id || i} className="border border-border rounded-lg bg-surface overflow-hidden">
             <button onClick={() => setOpenFaq(openFaq === i ? null : i)} className="w-full flex items-center justify-between p-4 text-left">
               <span className="font-medium text-sm">{faq.question}</span>
               <ChevronDown className={cn('h-4 w-4 text-secondary transition-transform', openFaq === i && 'rotate-180')} />

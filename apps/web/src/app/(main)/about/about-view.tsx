@@ -2,13 +2,12 @@
 import { useQuery } from '@tanstack/react-query';
 import { settingsApi } from '@/shared/api/queries';
 import { Breadcrumbs } from '@/shared/ui/Breadcrumbs';
-import { Shield, Truck, RotateCcw, MessageCircle } from 'lucide-react';
-
-const featureIcons = [Shield, Truck, RotateCcw, MessageCircle];
+import { icons as lucideIcons, Star } from 'lucide-react';
+import type { AboutContent } from '@market/shared-types';
 
 export default function AboutView() {
   const { data: settings } = useQuery({ queryKey: ['settings'], queryFn: settingsApi.get });
-  const about = settings?.aboutContent as { description?: string; features?: { title: string; text: string }[]; stats?: { value: string; label: string }[] } | null;
+  const about = settings?.aboutContent as AboutContent | null;
 
   if (!about) return null;
 
@@ -28,9 +27,11 @@ export default function AboutView() {
           <h2 className="text-xl font-bold mb-4">Почему выбирают нас</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-10">
             {about.features.map((item, i) => {
-              const Icon = featureIcons[i % featureIcons.length];
+              const Icon = item.icon && item.icon in lucideIcons
+                ? lucideIcons[item.icon as keyof typeof lucideIcons]
+                : Star;
               return (
-                <div key={i} className="rounded-xl border border-border bg-white p-6">
+                <div key={i} className="rounded-xl border border-border bg-surface p-6">
                   <Icon className="h-8 w-8 text-primary mb-3" />
                   <h3 className="font-bold mb-1">{item.title}</h3>
                   <p className="text-sm text-secondary">{item.text}</p>

@@ -17,16 +17,7 @@ export interface ProductAttribute {
   attributeGroupId?: string | null;
   name: string;
   value: string;
-  sortOrder: number;
-}
-
-export interface ProductVariant {
-  id: string;
-  name: string;
-  price: number;
-  oldPrice?: number;
-  inStock: boolean;
-  isDefault: boolean;
+  unit?: string | null;
   sortOrder: number;
 }
 
@@ -50,7 +41,6 @@ export interface Product {
   category: { id: string; name: string; slug?: string };
   images: ProductImage[];
   attributes: ProductAttribute[];
-  variants: ProductVariant[];
   relatedProductIds: string[];
   createdAt: string;
   updatedAt: string;

@@ -68,7 +68,14 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       </head>
       <body className={inter.className}>
         <Providers>
-          {children}
+          <div className="bg-glow" aria-hidden>
+            <div className="bg-glow-blob" />
+            <div className="bg-glow-blob" />
+            <div className="bg-glow-blob" />
+          </div>
+          <div className="relative z-10">
+            {children}
+          </div>
         </Providers>
       </body>
     </html>

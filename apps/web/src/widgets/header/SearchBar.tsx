@@ -7,7 +7,7 @@ import { Search, Loader2 } from 'lucide-react';
 import { useDebounce } from '@/shared/hooks/useDebounce';
 import { productApi } from '@/shared/api/queries';
 import type { ProductListItem } from '@/entities/product';
-import { formatPrice } from '@/shared/lib/format';
+import { formatPrice } from '@market/shared-utils';
 
 export function SearchBar() {
   const [query, setQuery] = useState('');
@@ -61,18 +61,18 @@ export function SearchBar() {
             onChange={(e) => setQuery(e.target.value)}
             onFocus={() => { if (results.length > 0) setShowDropdown(true); }}
             placeholder="Искать товары..."
-            className="w-full rounded-l-lg border border-border bg-white px-4 py-2.5 text-sm outline-none focus:border-primary"
+            className="w-full rounded-l-lg border border-border bg-surface px-4 py-2.5 text-sm outline-none focus:border-primary"
           />
           <button type="submit" className="rounded-r-lg bg-primary px-4 text-white hover:bg-primary-hover transition-colors">
             {loading ? <Loader2 className="h-5 w-5 animate-spin" /> : <Search className="h-5 w-5" />}
           </button>
         </form>
         {showDropdown && (
-          <div className="absolute top-full left-0 right-0 z-50 mt-1 rounded-xl border border-border bg-white shadow-xl overflow-hidden">
+          <div className="absolute top-full left-0 right-0 z-50 mt-1 rounded-xl border border-border bg-surface shadow-xl overflow-hidden">
             {results.length > 0 ? (
               <>
                 {results.map((p) => (
-                  <Link key={p.id} href={`/product/${p.id}`} className="flex items-center gap-3 px-4 py-3 hover:bg-gray-50 transition-colors" onClick={close}>
+                  <Link key={p.id} href={`/product/${p.id}`} className="flex items-center gap-3 px-4 py-3 hover:bg-surface/50 transition-colors" onClick={close}>
                     <div className="h-12 w-12 shrink-0 rounded-lg bg-gray-100 overflow-hidden">
                       {p.image?.url && <Image src={p.image.url} alt={p.name} width={48} height={48} className="h-full w-full object-cover" />}
                     </div>
@@ -85,7 +85,7 @@ export function SearchBar() {
                     </div>
                   </Link>
                 ))}
-                <Link href={`/search?q=${encodeURIComponent(query)}`} className="block border-t px-4 py-3 text-center text-sm font-medium text-primary hover:bg-gray-50 transition-colors" onClick={close}>
+                <Link href={`/search?q=${encodeURIComponent(query)}`} className="block border-t px-4 py-3 text-center text-sm font-medium text-primary hover:bg-surface/50 transition-colors" onClick={close}>
                   Показать все результаты
                 </Link>
               </>

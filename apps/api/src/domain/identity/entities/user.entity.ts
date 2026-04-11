@@ -1,4 +1,4 @@
-export type UserRoleType = 'ADMIN' | 'EDITOR' | 'VIEWER';
+export type UserRoleType = 'SUPERADMIN' | 'ADMIN' | 'EDITOR' | 'SELLER';
 
 export class UserEntity {
   constructor(

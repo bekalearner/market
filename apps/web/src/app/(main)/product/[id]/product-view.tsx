@@ -4,7 +4,7 @@ import { useParams } from 'next/navigation'
 import { useState, useEffect } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
-import { Heart, Truck, MapPin, RotateCcw, Minus, Plus, ShoppingCart, Check, ChevronLeft, ChevronRight } from 'lucide-react'
+import { Heart, Minus, Plus, ShoppingCart, Check, ChevronLeft, ChevronRight } from 'lucide-react'
 import { useProductByIdQuery, useProductListQuery } from '@/entities/product'
 import { Breadcrumbs } from '@/shared/ui/Breadcrumbs'
 import { Badge } from '@/shared/ui/Badge'
@@ -13,7 +13,7 @@ import { Button } from '@/shared/ui/Button'
 import { ProductCard } from '@/shared/ui/ProductCard'
 import { useCartStore } from '@/features/cart/store'
 import { useFavoritesStore } from '@/features/favorites/store'
-import { formatPrice, calculateDiscountPercent } from '@/shared/lib/format'
+import { formatPrice, calculateDiscountPercent } from '@market/shared-utils'
 import { cn } from '@/shared/lib/cn'
 
 export default function ProductView() {
@@ -21,9 +21,8 @@ export default function ProductView() {
   const id = params.id as string
   const { data: product, isLoading } = useProductByIdQuery(id)
   const [selectedImage, setSelectedImage] = useState(0)
-  const [selectedVariant, setSelectedVariant] = useState<string | null>(null)
   const [quantity, setQuantity] = useState(1)
-  const [activeTab, setActiveTab] = useState('description')
+  const [descExpanded, setDescExpanded] = useState(false)
   const addItem = useCartStore((s) => s.addItem)
   const updateQuantity = useCartStore((s) => s.updateQuantity)
   const cartItem = useCartStore((s) => s.items.find((i) => i.productId === product?.id))
@@ -38,7 +37,7 @@ export default function ProductView() {
   const similarProducts = (similarData?.data ?? []).filter((p) => p.id !== product?.id).slice(0, 30)
 
   // Reset state on id change
-  useEffect(() => { setSelectedImage(0); setSelectedVariant(null); setQuantity(1); setActiveTab('description') }, [id])
+  useEffect(() => { setSelectedImage(0); setQuantity(1); setDescExpanded(false) }, [id])
 
   if (isLoading) return <div className="container py-6"><div className="h-96 animate-pulse rounded-lg bg-gray-200" /></div>
   if (!product) return <div className="container py-12 text-center text-secondary">Товар не найден</div>
@@ -46,9 +45,6 @@ export default function ProductView() {
   const images = product.images || []
   const currentImage = images[selectedImage]?.url || '/no-image.svg'
   const discount = product.oldPrice ? calculateDiscountPercent(product.price, product.oldPrice) : 0
-  const currentVariant = product.variants?.find((v) => v.id === selectedVariant)
-  const displayPrice = currentVariant?.price || product.price
-  const displayOldPrice = currentVariant?.oldPrice || product.oldPrice
 
   const prevImage = () => setSelectedImage((i) => (i - 1 + images.length) % images.length)
   const nextImage = () => setSelectedImage((i) => (i + 1) % images.length)
@@ -60,7 +56,7 @@ export default function ProductView() {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-10">
         {/* Image slider */}
         <div>
-          <div className="relative aspect-square rounded-xl bg-white border border-border overflow-hidden mb-3">
+          <div className="relative aspect-square rounded-xl bg-surface border border-border overflow-hidden mb-3">
             <div className="absolute left-3 top-3 z-10 flex flex-wrap gap-1">
               {discount > 0 && <Badge variant="discount">-{discount}%</Badge>}
               {product.labels?.includes('HIT' as never) && <Badge variant="hit">Хит</Badge>}
@@ -70,10 +66,10 @@ export default function ProductView() {
             <Image src={currentImage} alt={product.name} fill className="object-contain p-4" sizes="(max-width: 768px) 100vw, 50vw" />
             {images.length > 1 && (
               <>
-                <button onClick={prevImage} className="absolute left-2 top-1/2 -translate-y-1/2 rounded-full bg-white/80 p-1.5 shadow hover:bg-white transition-colors">
+                <button onClick={prevImage} className="absolute left-2 top-1/2 -translate-y-1/2 rounded-full bg-surface/80 p-1.5 shadow hover:bg-surface transition-colors">
                   <ChevronLeft className="h-5 w-5" />
                 </button>
-                <button onClick={nextImage} className="absolute right-2 top-1/2 -translate-y-1/2 rounded-full bg-white/80 p-1.5 shadow hover:bg-white transition-colors">
+                <button onClick={nextImage} className="absolute right-2 top-1/2 -translate-y-1/2 rounded-full bg-surface/80 p-1.5 shadow hover:bg-surface transition-colors">
                   <ChevronRight className="h-5 w-5" />
                 </button>
                 <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex gap-1.5">
@@ -101,25 +97,11 @@ export default function ProductView() {
           <h1 className="text-2xl font-bold mb-2">{product.name}</h1>
 
           <div className="flex items-baseline gap-3 mb-2">
-            <span className="text-3xl font-bold">{formatPrice(displayPrice)}</span>
-            {displayOldPrice && <span className="text-lg text-secondary line-through">{formatPrice(displayOldPrice)}</span>}
+            <span className="text-3xl font-bold">{formatPrice(product.price)}</span>
+            {product.oldPrice && <span className="text-lg text-secondary line-through">{formatPrice(product.oldPrice)}</span>}
             {discount > 0 && <Badge variant="discount">-{discount}%</Badge>}
           </div>
-          {displayOldPrice && <p className="text-sm text-success mb-4">Экономия: {formatPrice(displayOldPrice - displayPrice)}</p>}
-
-          {product.variants?.length > 0 && (
-            <div className="mb-4">
-              <p className="text-sm font-medium mb-2">Комплектация:</p>
-              <div className="flex gap-2 flex-wrap">
-                {product.variants.map((v) => (
-                  <button key={v.id} onClick={() => setSelectedVariant(v.id === selectedVariant ? null : v.id)}
-                    className={cn('rounded-lg border px-4 py-2 text-sm transition-colors', v.id === selectedVariant ? 'border-primary bg-primary text-white' : 'border-border hover:border-primary')}>
-                    {v.name}
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
+          {product.oldPrice && <p className="text-sm text-success mb-4">Экономия: {formatPrice(product.oldPrice - product.price)}</p>}
 
           <p className={cn('text-sm mb-4 flex items-center gap-1', product.inStock ? 'text-success' : 'text-error')}>
             <span className={cn('h-2 w-2 rounded-full', product.inStock ? 'bg-success' : 'bg-error')} />
@@ -148,9 +130,9 @@ export default function ProductView() {
                   <button onClick={() => setQuantity(quantity + 1)} className="px-3 py-2"><Plus className="h-4 w-4" /></button>
                 </div>
                 <Button size="lg" className="flex-1" onClick={() => addItem({
-                  productId: product.id, variantId: selectedVariant || undefined,
-                  name: product.name, variantName: currentVariant?.name,
-                  price: displayPrice, oldPrice: displayOldPrice,
+                  productId: product.id,
+                  name: product.name,
+                  price: product.price, oldPrice: product.oldPrice,
                   image: images[0]?.url || '', quantity, inStock: product.inStock, slug: product.slug,
                 })}>
                   <ShoppingCart className="h-4 w-4 mr-2" /> Добавить в корзину
@@ -162,39 +144,43 @@ export default function ProductView() {
             </button>
           </div>
 
-          <div className="space-y-2 text-sm">
-            <div className="flex items-center gap-2 text-secondary"><Truck className="h-4 w-4 text-primary" /> Доставка по Бишкеку: завтра, 200 сом</div>
-            <div className="flex items-center gap-2 text-secondary"><MapPin className="h-4 w-4 text-success" /> Самовывоз: сегодня, бесплатно</div>
-            <div className="flex items-center gap-2 text-secondary"><RotateCcw className="h-4 w-4 text-primary" /> Возврат в течение 14 дней</div>
-          </div>
+          {/* Описание — рядом с товаром */}
+          {product.description && (() => {
+            const isLong = product.description.length > 300
+            return (
+              <div className="mt-6">
+                <div className={cn('text-sm text-secondary relative', isLong && !descExpanded && 'max-h-24 overflow-hidden')}>
+                  <p>{product.description}</p>
+                  {isLong && !descExpanded && (
+                    <div className="absolute bottom-0 left-0 right-0 h-10 bg-gradient-to-t from-surface to-transparent" />
+                  )}
+                </div>
+                {isLong && (
+                  <button onClick={() => setDescExpanded(!descExpanded)} className="text-sm text-primary hover:underline mt-1">
+                    {descExpanded ? 'Свернуть' : 'Подробнее'}
+                  </button>
+                )}
+              </div>
+            )
+          })()}
         </div>
       </div>
 
-      {/* Tabs — description + attributes only */}
-      <div className="mb-8 border-b border-border">
-        <div className="flex gap-6">
-          {[{ key: 'description', label: 'Описание' }, { key: 'attributes', label: 'Характеристики' }].map((tab) => (
-            <button key={tab.key} onClick={() => setActiveTab(tab.key)}
-              className={cn('pb-3 text-sm font-medium transition-colors', activeTab === tab.key ? 'border-b-2 border-primary text-primary' : 'text-secondary hover:text-dark')}>
-              {tab.label}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      {activeTab === 'description' && product.description && <div className="prose max-w-none mb-8"><p>{product.description}</p></div>}
-
-      {activeTab === 'attributes' && product.attributes?.length > 0 && (
-        <table className="w-full mb-8">
-          <tbody>
-            {product.attributes.map((attr, i) => (
-              <tr key={attr.id} className={i % 2 === 0 ? 'bg-gray-50' : ''}>
-                <td className="py-2.5 px-4 text-sm text-secondary">{attr.name}</td>
-                <td className="py-2.5 px-4 text-sm">{attr.value}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+      {/* Характеристики */}
+      {product.attributes?.length > 0 && (
+        <section className="mb-8">
+          <h2 className="text-lg font-bold mb-3">Характеристики</h2>
+          <table className="w-full">
+            <tbody>
+              {product.attributes.map((attr, i) => (
+                <tr key={attr.id} className={i % 2 === 0 ? 'bg-surface/50' : ''}>
+                  <td className="py-2.5 px-4 text-sm text-secondary">{attr.name}</td>
+                  <td className="py-2.5 px-4 text-sm">{attr.value}{attr.unit ? ` ${attr.unit}` : ''}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </section>
       )}
 
       {/* Similar products */}

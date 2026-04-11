@@ -8,9 +8,7 @@ export enum OrderStatus {
 export interface OrderItem {
   id: string;
   productId: string;
-  variantId?: string;
   name: string;
-  variantName?: string;
   price: number;
   quantity: number;
   total: number;

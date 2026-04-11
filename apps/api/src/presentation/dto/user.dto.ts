@@ -5,7 +5,7 @@ export class CreateUserDto {
   @ApiProperty() @IsString() username: string;
   @ApiProperty({ minLength: 6 }) @IsString() @MinLength(6) password: string;
   @ApiProperty() @IsString() displayName: string;
-  @ApiProperty({ enum: ['ADMIN', 'EDITOR', 'VIEWER'] }) @IsString() role: string;
+  @ApiProperty({ enum: ['SUPERADMIN', 'ADMIN', 'EDITOR', 'SELLER'] }) @IsString() role: string;
   @ApiProperty({ default: true }) @IsBoolean() isActive: boolean;
 }
 

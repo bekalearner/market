@@ -10,9 +10,9 @@ import { ApiSuccessResponse, ApiErrorResponse } from '../../dto/api-response.dto
 
 @ApiTags('Admin / AttributeGroups')
 @ApiBearerAuth('JWT')
-@Controller('admin/attribute-groups')
+@Controller('admin/spec-groups')
 @UseGuards(JwtAuthGuard, RolesGuard)
-@Roles('ADMIN', 'EDITOR')
+@Roles('EDITOR')
 export class AdminAttributeGroupsController {
   constructor(
     private readonly listHandler: ListAttributeGroupsHandler,

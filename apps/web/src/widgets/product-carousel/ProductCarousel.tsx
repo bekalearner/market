@@ -32,7 +32,7 @@ export function ProductCarousel({ title, link, products }: ProductCarouselProps)
       </div>
 
       <div className="relative group">
-        <button onClick={() => scroll('left')} className="absolute -left-3 top-1/2 -translate-y-1/2 z-10 rounded-full bg-white shadow-md p-2 opacity-0 group-hover:opacity-100 transition-opacity">
+        <button onClick={() => scroll('left')} className="absolute -left-3 top-1/2 -translate-y-1/2 z-10 rounded-full bg-surface shadow-md p-2 opacity-0 group-hover:opacity-100 transition-opacity">
           <ChevronLeft className="h-5 w-5" />
         </button>
 
@@ -52,7 +52,7 @@ export function ProductCarousel({ title, link, products }: ProductCarouselProps)
           ))}
         </div>
 
-        <button onClick={() => scroll('right')} className="absolute -right-3 top-1/2 -translate-y-1/2 z-10 rounded-full bg-white shadow-md p-2 opacity-0 group-hover:opacity-100 transition-opacity">
+        <button onClick={() => scroll('right')} className="absolute -right-3 top-1/2 -translate-y-1/2 z-10 rounded-full bg-surface shadow-md p-2 opacity-0 group-hover:opacity-100 transition-opacity">
           <ChevronRight className="h-5 w-5" />
         </button>
       </div>

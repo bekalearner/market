@@ -15,7 +15,7 @@ import { ProductListResponse, ProductItemResponse, ApiSuccessResponse, ApiErrorR
 @ApiBearerAuth('JWT')
 @Controller('admin/products')
 @UseGuards(JwtAuthGuard, RolesGuard)
-@Roles('ADMIN', 'EDITOR')
+@Roles('EDITOR')
 export class AdminProductsController {
   constructor(
     @Inject(PRODUCT_REPOSITORY) private readonly productRepo: IProductRepository,

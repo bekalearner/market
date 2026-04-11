@@ -1,10 +1,11 @@
-import { Controller, Post, Get, Body, UseGuards, HttpCode } from '@nestjs/common';
+import { Controller, Post, Get, Patch, Body, UseGuards, HttpCode } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth } from '@nestjs/swagger';
 import {
   LoginHandler,
   RefreshTokenHandler,
   ChangePasswordHandler,
   GetCurrentUserHandler,
+  UpdateUserHandler,
 } from '../../../application/identity/handlers/identity.handlers';
 import { JwtAuthGuard } from '../../../infrastructure/auth/jwt-auth.guard';
 import { CurrentUser } from '../../../infrastructure/auth/current-user.decorator';
@@ -19,6 +20,7 @@ export class AuthController {
     private readonly refreshTokenHandler: RefreshTokenHandler,
     private readonly changePasswordHandler: ChangePasswordHandler,
     private readonly getCurrentUserHandler: GetCurrentUserHandler,
+    private readonly updateUserHandler: UpdateUserHandler,
   ) {}
 
   @Post('login')
@@ -65,5 +67,18 @@ export class AuthController {
       oldPassword: body.oldPassword,
       newPassword: body.newPassword,
     });
+  }
+
+  @Patch('profile')
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth('JWT')
+  @HttpCode(200)
+  @ApiOperation({ summary: 'Обновить свой профиль' })
+  @ApiResponse({ status: 200, description: 'Профиль обновлён' })
+  async updateProfile(
+    @CurrentUser('id') userId: string,
+    @Body() body: { displayName?: string; username?: string },
+  ) {
+    return this.updateUserHandler.execute({ id: userId, displayName: body.displayName, username: body.username });
   }
 }

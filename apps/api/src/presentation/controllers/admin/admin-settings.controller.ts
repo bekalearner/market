@@ -11,7 +11,6 @@ import { SettingsItemResponse } from '../../dto/api-response.dto';
 @ApiBearerAuth('JWT')
 @Controller('admin/settings')
 @UseGuards(JwtAuthGuard, RolesGuard)
-@Roles('ADMIN')
 export class AdminSettingsController {
   constructor(
     private readonly getSettings: GetStoreSettingsHandler,
@@ -19,11 +18,13 @@ export class AdminSettingsController {
   ) {}
 
   @Get()
+  @Roles('SELLER', 'EDITOR')
   @ApiOperation({ summary: 'Получить настройки магазина' })
   @ApiResponse({ status: 200, description: 'Настройки магазина', type: SettingsItemResponse })
   async get() { return this.getSettings.execute(); }
 
   @Patch()
+  @Roles('ADMIN')
   @ApiOperation({ summary: 'Обновить настройки магазина' })
   @ApiResponse({ status: 200, description: 'Настройки обновлены', type: SettingsItemResponse })
   async update(@Body() body: UpdateStoreSettingsDto) { return this.updateSettings.execute(body); }

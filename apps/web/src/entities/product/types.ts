@@ -1,6 +1,6 @@
 import type { PaginationParams, Nullable } from '@/shared/api/_common'
-import type { Product, ProductListItem, ProductImage, ProductAttribute, ProductVariant } from '@market/shared-types'
-export type { Product, ProductListItem, ProductImage, ProductAttribute, ProductVariant }
+import type { Product, ProductListItem, ProductImage, ProductAttribute } from '@market/shared-types'
+export type { Product, ProductListItem, ProductImage, ProductAttribute }
 
 export type ProductListParams = {
   categoryId?: string

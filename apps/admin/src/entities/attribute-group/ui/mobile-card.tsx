@@ -1,4 +1,5 @@
 import { Badge } from '@/shared/ui/shadcn/badge'
+import { RowActions } from '@/shared/ui/data'
 import type { AttributeGroup } from '../types'
 
 const typeLabels: Record<string, { label: string; cls: string }> = {
@@ -9,13 +10,24 @@ const typeLabels: Record<string, { label: string; cls: string }> = {
   NUMBER: { label: 'Число', cls: 'bg-amber-100 text-amber-700 dark:bg-amber-900 dark:text-amber-300' },
 }
 
-export function AttributeGroupMobileCard({ item }: { item: AttributeGroup }) {
+type Props = {
+  item: AttributeGroup
+  onEdit?: () => void
+  onDelete?: () => void
+}
+
+export function AttributeGroupMobileCard({ item, onEdit, onDelete }: Props) {
   const t = typeLabels[item.type] ?? { label: item.type, cls: 'bg-gray-100 text-gray-700' }
   return (
     <div className="rounded-xl border bg-card p-3 active:bg-accent/30 transition-colors space-y-1.5">
       <div className="flex items-center justify-between gap-2">
         <p className="text-sm font-medium truncate">{item.name}</p>
-        <Badge variant="secondary" className={`text-[10px] px-1.5 py-0 shrink-0 ${t.cls}`}>{t.label}</Badge>
+        <div className="flex items-center gap-1.5 shrink-0">
+          <Badge variant="secondary" className={`text-[10px] px-1.5 py-0 ${t.cls}`}>{t.label}</Badge>
+          {(onEdit || onDelete) && (
+            <RowActions onEdit={onEdit} onDelete={onDelete} deleteTitle="Удалить характеристику?" />
+          )}
+        </div>
       </div>
       <div className="flex items-center gap-2 text-xs text-muted-foreground">
         {item.values.length > 0 && <span>{item.values.length} знач.</span>}

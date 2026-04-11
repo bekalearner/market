@@ -7,7 +7,7 @@ import { toast } from 'sonner'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import type { Nullable } from '@/shared/api/_common'
 import type { Category } from '@/entities/category'
-import { categoryDefaultValues, categoryFormSchema, useCategoryAdd, useCategoryEdit, useCategoryListQuery } from '@/entities/category'
+import { categoryDefaultValues, categoryFormSchema, useCategoryAdd, useCategoryEdit, useCategoryListQuery, categoryService } from '@/entities/category'
 import { FormItem, IconPicker, ImageUpload, CategoryTreeSelect } from '@/shared/ui/form'
 import { Input } from '@/shared/ui/shadcn/input'
 import { Textarea } from '@/shared/ui/shadcn/textarea'
@@ -20,7 +20,6 @@ import { Badge } from '@/shared/ui/shadcn/badge'
 import { Save, Search } from 'lucide-react'
 import { useAttributeGroupListQuery } from '@/entities/attribute-group'
 import type { AttributeGroup } from '@market/shared-types'
-import { api } from '@/shared/api/client'
 import { cn } from '@/shared/lib/utils'
 
 const TYPE_LABELS: Record<string, { label: string; color: string }> = {
@@ -35,10 +34,11 @@ type Props = {
   entity: Nullable<Category>
   defaultParentId?: string | null
   onSuccess: () => void
+  onCreated?: (created: Category) => void
   onCancel: () => void
 }
 
-export default function CategorySave({ entity, defaultParentId, onSuccess, onCancel }: Props) {
+export default function CategorySave({ entity, defaultParentId, onSuccess, onCreated, onCancel }: Props) {
   const defaults = categoryDefaultValues(entity)
   if (!entity && defaultParentId) defaults.parentId = defaultParentId
 
@@ -57,7 +57,7 @@ export default function CategorySave({ entity, defaultParentId, onSuccess, onCan
 
   const { data: linkedGroups } = useQuery<AttributeGroup[]>({
     queryKey: ['category-attribute-groups', entity?.id],
-    queryFn: () => api.get(`/admin/categories/${entity!.id}/attribute-groups`).then((r) => r.data.data ?? r.data),
+    queryFn: () => categoryService.getSpecGroups(entity!.id),
     enabled: !!entity?.id,
   })
 
@@ -73,9 +73,9 @@ export default function CategorySave({ entity, defaultParentId, onSuccess, onCan
   }, [linkedGroups])
 
   const syncGroupsMutation = useMutation({
-    mutationFn: (groups: { attributeGroupId: string; sortOrder: number }[]) =>
-      api.put(`/admin/categories/${entity!.id}/attribute-groups`, { groups }),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['category-attribute-groups', entity?.id] }),
+    mutationFn: ({ categoryId, groups }: { categoryId: string; groups: { attributeGroupId: string; sortOrder: number }[] }) =>
+      categoryService.syncSpecGroups(categoryId, groups),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['category-attribute-groups'] }),
   })
 
   const toggleGroup = (groupId: string) => {
@@ -100,17 +100,20 @@ export default function CategorySave({ entity, defaultParentId, onSuccess, onCan
 
   const onSubmit = handleSubmit(async (data) => {
     try {
+      const groups = selectedGroupIds.map((id, i) => ({ attributeGroupId: id, sortOrder: i }))
       if (entity?.id) {
         await editMutation.mutateAsync({ id: entity.id, data })
-        await syncGroupsMutation.mutateAsync(
-          selectedGroupIds.map((id, i) => ({ attributeGroupId: id, sortOrder: i })),
-        )
+        await syncGroupsMutation.mutateAsync({ categoryId: entity.id, groups })
         toast.success('Категория обновлена')
       } else {
-        await addMutation.mutateAsync(data)
+        const created = await addMutation.mutateAsync(data)
+        if (selectedGroupIds.length > 0 && created?.id) {
+          await syncGroupsMutation.mutateAsync({ categoryId: created.id, groups })
+        }
         toast.success('Категория создана')
+        if (closeRef.current) { onSuccess(); return }
+        if (onCreated && created) { onCreated(created); return }
       }
-      if (closeRef.current) onSuccess()
     } catch {
       toast.error('Ошибка при сохранении')
     }
@@ -140,14 +143,12 @@ export default function CategorySave({ entity, defaultParentId, onSuccess, onCan
       <Tabs defaultValue="main" className="w-full">
         <TabsList className="w-full">
           <TabsTrigger value="main" className="flex-1">Основное</TabsTrigger>
-          {entity?.id && (
-            <TabsTrigger value="attributes" className="flex-1 gap-1.5">
-              Атрибуты
-              {selectedGroupIds.length > 0 && (
-                <Badge variant="secondary" className="h-5 min-w-5 px-1.5 text-[10px]">{selectedGroupIds.length}</Badge>
-              )}
-            </TabsTrigger>
-          )}
+          <TabsTrigger value="attributes" className="flex-1 gap-1.5">
+            Характеристики
+            {selectedGroupIds.length > 0 && (
+              <Badge variant="secondary" className="h-5 min-w-5 px-1.5 text-[10px]">{selectedGroupIds.length}</Badge>
+            )}
+          </TabsTrigger>
           <TabsTrigger value="seo" className="flex-1">SEO</TabsTrigger>
         </TabsList>
 
@@ -183,61 +184,59 @@ export default function CategorySave({ entity, defaultParentId, onSuccess, onCan
           </div>
         </TabsContent>
 
-        {entity?.id && (
-          <TabsContent value="attributes" className="pt-3">
-            <div className="space-y-3">
-              <div className="flex items-center gap-2">
-                <p className="text-sm text-muted-foreground flex-1">
-                  Выберите группы атрибутов для товаров в этой категории
-                </p>
-                {selectedGroupIds.length > 0 && (
-                  <button type="button" className="text-xs text-muted-foreground hover:text-destructive" onClick={() => setSelectedGroupIds([])}>
-                    Снять все
-                  </button>
-                )}
-              </div>
-
-              {allGroups.length > 5 && (
-                <div className="relative">
-                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                  <Input value={attrSearch} onChange={(e) => setAttrSearch(e.target.value)} placeholder="Поиск по названию..." className="pl-9" />
-                </div>
-              )}
-
-              {sortedGroups.length === 0 ? (
-                <p className="text-sm text-muted-foreground text-center py-6">
-                  {allGroups.length === 0 ? 'Нет групп атрибутов. Создайте их в разделе «Атрибуты».' : 'Ничего не найдено'}
-                </p>
-              ) : (
-                <div className="space-y-1.5 max-h-[400px] overflow-y-auto">
-                  {sortedGroups.map((group) => {
-                    const isSelected = selectedGroupIds.includes(group.id)
-                    const t = TYPE_LABELS[group.type] ?? { label: group.type, color: 'bg-gray-100 text-gray-600' }
-                    return (
-                      <label key={group.id} className={cn(
-                        'flex items-center gap-3 rounded-lg border p-3 cursor-pointer transition-colors',
-                        isSelected ? 'border-primary/50 bg-primary/5' : 'hover:bg-accent/50',
-                      )}>
-                        <Checkbox checked={isSelected} onCheckedChange={() => toggleGroup(group.id)} />
-                        <div className="flex-1 min-w-0">
-                          <div className="flex items-center gap-2">
-                            <span className="font-medium text-sm truncate">{group.name}</span>
-                            <Badge variant="secondary" className={cn('text-[10px] px-1.5 py-0 shrink-0', t.color)}>{t.label}</Badge>
-                          </div>
-                          {group.values.length > 0 && (
-                            <p className="text-xs text-muted-foreground mt-0.5 truncate">
-                              {group.values.slice(0, 5).join(', ')}{group.values.length > 5 ? ` +${group.values.length - 5}` : ''}
-                            </p>
-                          )}
-                        </div>
-                      </label>
-                    )
-                  })}
-                </div>
+        <TabsContent value="attributes" className="pt-3">
+          <div className="space-y-3">
+            <div className="flex items-center gap-2">
+              <p className="text-sm text-muted-foreground flex-1">
+                Выберите характеристики для товаров в этой категории
+              </p>
+              {selectedGroupIds.length > 0 && (
+                <button type="button" className="text-xs text-muted-foreground hover:text-destructive" onClick={() => setSelectedGroupIds([])}>
+                  Снять все
+                </button>
               )}
             </div>
-          </TabsContent>
-        )}
+
+            {allGroups.length > 5 && (
+              <div className="relative">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                <Input value={attrSearch} onChange={(e) => setAttrSearch(e.target.value)} placeholder="Поиск по названию..." className="pl-9" />
+              </div>
+            )}
+
+            {sortedGroups.length === 0 ? (
+              <p className="text-sm text-muted-foreground text-center py-6">
+                {allGroups.length === 0 ? 'Нет характеристик. Создайте их в разделе «Характеристики».' : 'Ничего не найдено'}
+              </p>
+            ) : (
+              <div className="space-y-1.5 max-h-[400px] overflow-y-auto">
+                {sortedGroups.map((group) => {
+                  const isSelected = selectedGroupIds.includes(group.id)
+                  const t = TYPE_LABELS[group.type] ?? { label: group.type, color: 'bg-gray-100 text-gray-600' }
+                  return (
+                    <label key={group.id} className={cn(
+                      'flex items-center gap-3 rounded-lg border p-3 cursor-pointer transition-colors',
+                      isSelected ? 'border-primary/50 bg-primary/5' : 'hover:bg-accent/50',
+                    )}>
+                      <Checkbox checked={isSelected} onCheckedChange={() => toggleGroup(group.id)} />
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-center gap-2">
+                          <span className="font-medium text-sm truncate">{group.name}</span>
+                          <Badge variant="secondary" className={cn('text-[10px] px-1.5 py-0 shrink-0', t.color)}>{t.label}</Badge>
+                        </div>
+                        {group.values.length > 0 && (
+                          <p className="text-xs text-muted-foreground mt-0.5 truncate">
+                            {group.values.slice(0, 5).join(', ')}{group.values.length > 5 ? ` +${group.values.length - 5}` : ''}
+                          </p>
+                        )}
+                      </div>
+                    </label>
+                  )
+                })}
+              </div>
+            )}
+          </div>
+        </TabsContent>
 
         <TabsContent value="seo" className="space-y-4 pt-3">
           <Controller name="meta.title" control={control} render={({ field, fieldState }) => (

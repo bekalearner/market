@@ -4,9 +4,7 @@ export class OrderItemEntity {
   constructor(
     public readonly id: string,
     public readonly productId: string,
-    public readonly variantId: string | null,
     public name: string,
-    public variantName: string | null,
     public price: number,
     public quantity: number,
     public total: number,

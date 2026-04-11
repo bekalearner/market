@@ -1,3 +1,4 @@
+import 'dotenv/config';
 import { PrismaClient, BannerType, OrderStatus, DiscountType, ProductLabel } from '@prisma/client';
 import * as bcrypt from 'bcryptjs';
 
@@ -54,7 +55,6 @@ async function main() {
   await prisma.order.deleteMany();
   await prisma.productImage.deleteMany();
   await prisma.productAttribute.deleteMany();
-  await prisma.productVariant.deleteMany();
   await prisma.product.deleteMany();
   await prisma.categoryAttributeGroup.deleteMany();
   await prisma.attributeGroup.deleteMany();
@@ -67,14 +67,15 @@ async function main() {
   done('Database cleaned', 0);
 
   // ── 1. Users ─────────────────────────────────────────────────
-  const adminPassword = await bcrypt.hash(process.env.ADMIN_PASSWORD || 'admin123', 10);
+  const adminUsername = process.env.ADMIN_USERNAME || 'admin';
+  const adminPassword = process.env.ADMIN_PASSWORD || 'admin123';
   await prisma.user.upsert({
-    where: { username: process.env.ADMIN_USERNAME || 'admin' },
+    where: { username: adminUsername },
     update: {},
-    create: { username: process.env.ADMIN_USERNAME || 'admin', passwordHash: adminPassword, displayName: 'Администратор', role: 'ADMIN', isActive: true, mustChangePass: false },
+    create: { username: adminUsername, passwordHash: await bcrypt.hash(adminPassword, 10), displayName: 'Администратор', role: 'SUPERADMIN', isActive: true, mustChangePass: false },
   });
   await prisma.user.upsert({ where: { username: 'editor' }, update: {}, create: { username: 'editor', passwordHash: await bcrypt.hash('editor123', 10), displayName: 'Редактор Айгуль', role: 'EDITOR', isActive: true, mustChangePass: true } });
-  await prisma.user.upsert({ where: { username: 'viewer' }, update: {}, create: { username: 'viewer', passwordHash: await bcrypt.hash('viewer123', 10), displayName: 'Менеджер Бакыт', role: 'VIEWER', isActive: true, mustChangePass: true } });
+  await prisma.user.upsert({ where: { username: 'seller' }, update: {}, create: { username: 'seller', passwordHash: await bcrypt.hash('seller123', 10), displayName: 'Продавец Бакыт', role: 'SELLER', isActive: true, mustChangePass: true } });
   done('Users', 3);
 
   // ── 2. Store Settings ────────────────────────────────────────
@@ -91,10 +92,10 @@ async function main() {
       aboutContent: {
         description: 'HomeMart — крупнейший онлайн-магазин товаров для дома в Кыргызстане.\nМы работаем напрямую с производителями и предлагаем только проверенные бренды по доступным ценам. Наш ассортимент: от косметики и бытовой химии до посуды, текстиля и бытовой техники.',
         features: [
-          { title: 'Гарантия качества', text: 'Работаем с официальными дистрибьюторами — все товары сертифицированы' },
-          { title: 'Быстрая доставка', text: 'По Бишкеку — за 1 день, по КР — от 2 до 5 дней' },
-          { title: 'Лёгкий возврат', text: 'Возврат или обмен в течение 14 дней без лишних вопросов' },
-          { title: 'Поддержка 24/7', text: 'Ответим в WhatsApp или Telegram за 5 минут в любое время' },
+          { icon: 'Shield', title: 'Гарантия качества', text: 'Работаем с официальными дистрибьюторами — все товары сертифицированы' },
+          { icon: 'Truck', title: 'Быстрая доставка', text: 'По Бишкеку — за 1 день, по КР — от 2 до 5 дней' },
+          { icon: 'RotateCcw', title: 'Лёгкий возврат', text: 'Возврат или обмен в течение 14 дней без лишних вопросов' },
+          { icon: 'MessageCircle', title: 'Поддержка 24/7', text: 'Ответим в WhatsApp или Telegram за 5 минут в любое время' },
         ],
         stats: [
           { value: '2500+', label: 'товаров в каталоге' },

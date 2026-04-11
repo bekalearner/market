@@ -62,6 +62,11 @@ export default function CategoriesPage() {
     queryClient.invalidateQueries({ queryKey: categoryKeys.key() })
   }
 
+  const handleCreated = (created: Category) => {
+    queryClient.invalidateQueries({ queryKey: categoryKeys.key() })
+    setEditor({ entity: created, key: Date.now() })
+  }
+
   const handleDelete = (cat: Category) => {
     remove(cat.id, {
       onSuccess: () => {
@@ -248,6 +253,7 @@ export default function CategoriesPage() {
                     entity={editor.entity}
                     defaultParentId={editor.defaultParentId}
                     onSuccess={handleSuccess}
+                    onCreated={handleCreated}
                     onCancel={() => setEditor(null)}
                   />
                 </Suspense>

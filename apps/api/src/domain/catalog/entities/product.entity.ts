@@ -14,18 +14,7 @@ export class ProductAttributeEntity {
     public readonly attributeGroupId: string | null,
     public readonly name: string,
     public readonly value: string,
-    public readonly sortOrder: number,
-  ) {}
-}
-
-export class ProductVariantEntity {
-  constructor(
-    public readonly id: string,
-    public readonly name: string,
-    public readonly price: number,
-    public readonly oldPrice: number | null,
-    public readonly inStock: boolean,
-    public readonly isDefault: boolean,
+    public readonly unit: string | null,
     public readonly sortOrder: number,
   ) {}
 }
@@ -59,7 +48,6 @@ export class ProductEntity {
     public meta: SeoMeta,
     public images: ProductImageEntity[],
     public attributes: ProductAttributeEntity[],
-    public variants: ProductVariantEntity[],
     public relatedProductIds: string[],
     public readonly createdAt: Date,
     public updatedAt: Date,

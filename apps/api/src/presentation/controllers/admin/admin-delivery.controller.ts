@@ -13,7 +13,7 @@ import type { IDeliveryMethodRepository } from '../../../domain/content/reposito
 @ApiBearerAuth('JWT')
 @Controller('admin/delivery-methods')
 @UseGuards(JwtAuthGuard, RolesGuard)
-@Roles('ADMIN', 'EDITOR')
+@Roles('EDITOR')
 export class AdminDeliveryController {
   constructor(
     private readonly createMethod: CreateDeliveryMethodHandler,

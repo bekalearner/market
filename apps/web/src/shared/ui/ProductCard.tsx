@@ -6,7 +6,7 @@ import { cn } from '@/shared/lib/cn';
 import { Badge } from './Badge';
 
 import { Button } from './Button';
-import { formatPrice, calculateDiscountPercent } from '@/shared/lib/format';
+import { formatPrice, calculateDiscountPercent } from '@market/shared-utils';
 import { useCartStore } from '@/features/cart/store';
 import { useFavoritesStore } from '@/features/favorites/store';
 
@@ -54,7 +54,7 @@ export function ProductCard({ product, onAddToCart, onToggleFavorite, isFavorite
   };
 
   return (
-    <div className="group relative rounded-lg border border-border bg-white p-3 transition-shadow hover:shadow-md">
+    <div className="group relative rounded-lg border border-border bg-surface p-3 transition-shadow hover:shadow-md">
       <div className="absolute left-3 top-3 z-10 flex flex-wrap gap-1">
         {discount > 0 && <Badge variant="discount">-{discount}%</Badge>}
         {product.labels?.includes('HIT' as never) && <Badge variant="hit">Хит</Badge>}

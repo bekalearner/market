@@ -1,13 +1,12 @@
 import type { ColumnDef } from '@tanstack/react-table'
 import { Badge } from '@/shared/ui/shadcn/badge'
+import { ROLE_LABELS } from '@/shared/lib/roles'
 import type { User } from './types'
-
-const roleLabels: Record<string, string> = { ADMIN: 'Админ', EDITOR: 'Редактор', VIEWER: 'Просмотр' }
 
 export const userColumns = (): ColumnDef<User, unknown>[] => [
   { header: 'Имя', accessorKey: 'displayName', cell: ({ row }) => <span className="font-medium">{row.original.displayName}</span> },
   { header: 'Логин', accessorKey: 'username', cell: ({ row }) => <span className="text-muted-foreground">{row.original.username}</span> },
-  { header: 'Роль', accessorKey: 'role', cell: ({ row }) => roleLabels[row.original.role] ?? row.original.role },
+  { header: 'Роль', accessorKey: 'role', cell: ({ row }) => ROLE_LABELS[row.original.role as keyof typeof ROLE_LABELS] ?? row.original.role },
   {
     header: 'Статус',
     accessorKey: 'isActive',

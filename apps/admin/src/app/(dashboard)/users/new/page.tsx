@@ -12,9 +12,9 @@ export default function NewUserPage() {
   return (
     <UserSave
       entity={null}
-      onSuccess={() => {
+      onSuccess={(createdId) => {
         queryClient.invalidateQueries({ queryKey: userKeys.key() })
-        router.push('/users')
+        router.push(createdId ? `/users/${createdId}/edit` : '/users')
       }}
       onCancel={() => router.push('/users')}
     />

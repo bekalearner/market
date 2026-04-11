@@ -17,7 +17,7 @@ export class CreateOrderHandler {
 
   async execute(data: CreateOrderDto) {
     const { items, subtotal } = await this.calculator.calculateItems(
-      data.items.map((i) => ({ productId: i.productId, variantId: i.variantId, quantity: i.quantity })),
+      data.items.map((i) => ({ productId: i.productId, quantity: i.quantity })),
     );
 
     const { discount, promoCodeId, promoCode } = await this.calculator.applyPromoCode(data.promoCode, subtotal);
@@ -46,7 +46,7 @@ export class CreateOrderHandler {
       id: order.id, orderNumber: order.orderNumber,
       firstName: order.firstName, lastName: order.lastName,
       phone: order.phone, email: order.email,
-      items: order.items.map((i) => ({ name: i.variantName ? `${i.name} (${i.variantName})` : i.name, quantity: i.quantity, total: i.total })),
+      items: order.items.map((i) => ({ name: i.name, quantity: i.quantity, total: i.total })),
       deliveryMethodName, deliveryCost, paymentMethodName, promoCode,
       discount, subtotal, total: order.total, comment: order.comment,
     });

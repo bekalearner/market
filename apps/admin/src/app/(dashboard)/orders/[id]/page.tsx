@@ -17,6 +17,7 @@ import { Skeleton } from '@/shared/ui/shadcn/skeleton'
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/shared/ui/shadcn/alert-dialog'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/shared/ui/shadcn/tooltip'
 
+import { formatPrice } from '@market/shared-utils'
 import { statusLabels } from '@/entities/order/columns'
 
 export default function OrderDetailPage({ params }: { params: Promise<{ id: string }> }) {
@@ -25,12 +26,12 @@ export default function OrderDetailPage({ params }: { params: Promise<{ id: stri
   const queryClient = useQueryClient()
   const { data: order, isLoading } = useOrderGetOneQuery(id)
   const updateItems = useOrderUpdateItems()
-  const { isEditor } = useRole()
+  const { can } = useRole()
 
   if (isLoading) return <Skeleton className="h-64 w-full" />
   if (!order) return <div className="text-muted-foreground p-6">Заказ не найден</div>
 
-  const canEdit = isEditor && (order.status === 'NEW' || order.status === 'PROCESSING')
+  const canEdit = can('SELLER') && (order.status === 'NEW' || order.status === 'PROCESSING')
   const ss = statusLabels[order.status] ?? { label: order.status, className: 'bg-gray-500 text-white border-0' }
 
   const handleRefresh = () => {
@@ -97,7 +98,6 @@ export default function OrderDetailPage({ params }: { params: Promise<{ id: stri
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
                       <p className="text-sm font-medium">{item.name}</p>
-                      {item.variantName && <p className="text-xs text-muted-foreground">{item.variantName}</p>}
                     </div>
                     {canEdit && order.items.length > 1 && (
                       <AlertDialog>
@@ -112,7 +112,7 @@ export default function OrderDetailPage({ params }: { params: Promise<{ id: stri
                     )}
                   </div>
                   <div className="flex items-center justify-between">
-                    <span className="text-xs text-muted-foreground">{item.price.toLocaleString('ru-RU')} сом × </span>
+                    <span className="text-xs text-muted-foreground">{formatPrice(item.price)} × </span>
                     {canEdit ? (
                       <div className="flex items-center gap-1">
                         <Button variant="outline" size="icon" className="h-7 w-7" disabled={item.quantity <= 1 || updateItems.isPending} onClick={() => handleQuantity(item.id, item.quantity - 1)}><Minus className="h-3 w-3" /></Button>
@@ -122,7 +122,7 @@ export default function OrderDetailPage({ params }: { params: Promise<{ id: stri
                     ) : (
                       <span className="text-sm">{item.quantity} шт.</span>
                     )}
-                    <span className="text-sm font-semibold">{item.total.toLocaleString('ru-RU')} сом</span>
+                    <span className="text-sm font-semibold">{formatPrice(item.total)}</span>
                   </div>
                 </div>
               ))}
@@ -143,9 +143,8 @@ export default function OrderDetailPage({ params }: { params: Promise<{ id: stri
                   <TableRow key={item.id}>
                     <TableCell>
                       <div className="font-medium">{item.name}</div>
-                      {item.variantName && <div className="text-xs text-muted-foreground">{item.variantName}</div>}
                     </TableCell>
-                    <TableCell className="text-sm">{item.price.toLocaleString('ru-RU')} сом</TableCell>
+                    <TableCell className="text-sm">{formatPrice(item.price)}</TableCell>
                     <TableCell>
                       {canEdit ? (
                         <div className="flex items-center gap-1">
@@ -157,7 +156,7 @@ export default function OrderDetailPage({ params }: { params: Promise<{ id: stri
                         <span className="text-sm">{item.quantity}</span>
                       )}
                     </TableCell>
-                    <TableCell className="font-medium text-sm">{item.total.toLocaleString('ru-RU')} сом</TableCell>
+                    <TableCell className="font-medium text-sm">{formatPrice(item.total)}</TableCell>
                     {canEdit && (
                       <TableCell>
                         <AlertDialog>
@@ -184,11 +183,11 @@ export default function OrderDetailPage({ params }: { params: Promise<{ id: stri
           <Card>
             <CardHeader><CardTitle>Итого</CardTitle></CardHeader>
             <CardContent className="space-y-2 text-sm">
-              <div className="flex justify-between"><span className="text-muted-foreground">Подитог</span><span>{order.subtotal.toLocaleString('ru-RU')} сом</span></div>
-              {order.discount > 0 && <div className="flex justify-between"><span className="text-muted-foreground">Скидка</span><span className="text-emerald-600">-{order.discount.toLocaleString('ru-RU')} сом</span></div>}
+              <div className="flex justify-between"><span className="text-muted-foreground">Подитог</span><span>{formatPrice(order.subtotal)}</span></div>
+              {order.discount > 0 && <div className="flex justify-between"><span className="text-muted-foreground">Скидка</span><span className="text-emerald-600">-{formatPrice(order.discount)}</span></div>}
               {order.promoCode && <div className="flex justify-between"><span className="text-muted-foreground">Промокод</span><span className="font-mono text-xs">{order.promoCode}</span></div>}
-              <div className="flex justify-between"><span className="text-muted-foreground">Доставка</span><span>{order.deliveryCost > 0 ? `${order.deliveryCost.toLocaleString('ru-RU')} сом` : 'Бесплатно'}</span></div>
-              <div className="flex justify-between border-t pt-2 font-semibold text-base"><span>Итого</span><span>{order.total.toLocaleString('ru-RU')} сом</span></div>
+              <div className="flex justify-between"><span className="text-muted-foreground">Доставка</span><span>{order.deliveryCost > 0 ? formatPrice(order.deliveryCost) : 'Бесплатно'}</span></div>
+              <div className="flex justify-between border-t pt-2 font-semibold text-base"><span>Итого</span><span>{formatPrice(order.total)}</span></div>
             </CardContent>
           </Card>
 

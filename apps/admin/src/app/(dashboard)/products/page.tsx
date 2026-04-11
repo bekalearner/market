@@ -46,7 +46,13 @@ export default function ProductsPage() {
                 columns={[...productColumns(), actionColumn]}
                 selectable
                 onRowClick={(row) => router.push(`/products/${(row as ProductListItem).id}/edit`)}
-                renderCard={(item) => <ProductMobileCard item={item as ProductListItem} />}
+                renderCard={(item) => (
+                  <ProductMobileCard
+                    item={item as ProductListItem}
+                    onEdit={() => router.push(`/products/${(item as ProductListItem).id}/edit`)}
+                    onDelete={() => remove((item as ProductListItem).id, { onSuccess: () => { ref.current?.refreshList(); toast.success('Товар удалён') } })}
+                  />
+                )}
                 toolbar={(ids) => <BatchDeleteButton ids={ids} onDelete={(id) => productService.remove(id)} entityName="товаров" onSuccess={() => ref.current?.refreshList()} />}
               />
             )}

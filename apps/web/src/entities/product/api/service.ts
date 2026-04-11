@@ -3,7 +3,7 @@ import type { PaginatedResponse } from '@/shared/api/_common'
 import type { Product, ProductListItem, ProductListParams, HomepageData } from '../types'
 
 function toPaginated<T>(raw: Record<string, unknown>): PaginatedResponse<T> {
-  if (raw.meta) return raw as PaginatedResponse<T>;
+  if (raw.meta) return raw as unknown as PaginatedResponse<T>;
   const items = (raw.items ?? raw.data ?? []) as T[];
   const total = (raw.total ?? 0) as number;
   const page = (raw.page ?? 1) as number;

@@ -5,7 +5,6 @@ export class OrderItemSchema {
   @ApiProperty() id: string;
   @ApiProperty() productId: string;
   @ApiProperty({ example: 'Чайник электрический' }) name: string;
-  @ApiPropertyOptional() variantName: string | null;
   @ApiProperty({ example: 2100 }) price: number;
   @ApiProperty({ example: 2 }) quantity: number;
   @ApiProperty({ example: 4200 }) total: number;

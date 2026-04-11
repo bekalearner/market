@@ -2,40 +2,39 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { api } from '@/shared/api/client';
+import { authService } from '@/shared/api/auth';
 import { Button } from '@/shared/ui/shadcn/button';
 import { Input } from '@/shared/ui/shadcn/input';
 import { PasswordInput } from '@/shared/ui/shadcn/password-input';
 import { Label } from '@/shared/ui/shadcn/label';
-import { Card, CardContent, CardHeader, CardTitle } from '@/shared/ui/shadcn/card';
+import { Card, CardContent, CardHeader } from '@/shared/ui/shadcn/card';
 import { Logo } from '@/shared/ui/logo';
 
-const authApi = {
-  login: (data: { username: string; password: string }) =>
-    api.post('/admin/auth/login', data).then((r) => r.data.data ?? r.data),
-};
-
 const settingsApi = {
-  get: () => api.get('/admin/settings').then((r) => r.data.data ?? r.data).catch(() => null),
+  get: () => api.get('/settings').then((r) => r.data.data ?? r.data).catch(() => null),
 };
 
 export default function LoginPage() {
   const router = useRouter();
+  const [settings, setSettings] = useState<{ storeName?: string; logoUrl?: string } | null>(null);
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
-  const [settings, setSettings] = useState<{ storeName?: string; logoUrl?: string } | null>(null);
 
   useEffect(() => { settingsApi.get().then(setSettings); }, []);
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
     setError('');
     try {
-      const data = await authApi.login({ username, password });
+      const data = await authService.login({ username, password });
       sessionStorage.setItem('accessToken', data.accessToken);
       localStorage.setItem('refreshToken', data.refreshToken);
+      if (data.user?.mustChangePass) {
+        sessionStorage.setItem('tempPassword', password);
+      }
       router.push('/');
     } catch (err: unknown) {
       setError((err as { response?: { data?: { message?: string } } }).response?.data?.message || 'Ошибка входа');
@@ -54,7 +53,7 @@ export default function LoginPage() {
           <p className="text-sm text-muted-foreground">Панель управления</p>
         </CardHeader>
         <CardContent>
-          <form onSubmit={handleSubmit} className="space-y-4">
+          <form onSubmit={handleLogin} className="space-y-4">
             <div className="space-y-2">
               <Label>Логин</Label>
               <Input type="text" value={username} onChange={(e) => setUsername(e.target.value)} />
@@ -67,6 +66,9 @@ export default function LoginPage() {
             <Button type="submit" className="w-full" disabled={loading}>
               {loading ? 'Вход...' : 'Войти'}
             </Button>
+            <p className="text-xs text-center text-muted-foreground">
+              Забыли пароль? Обратитесь к администратору
+            </p>
           </form>
         </CardContent>
       </Card>

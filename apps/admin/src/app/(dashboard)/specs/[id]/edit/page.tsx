@@ -18,7 +18,7 @@ export default function EditAttributeGroupPage({ params }: { params: Promise<{ i
   })
 
   if (isLoading) return <div className="p-6"><Skeleton className="h-96 w-full" /></div>
-  if (!entity) return <div className="p-6 text-muted-foreground">Группа атрибутов не найдена</div>
+  if (!entity) return <div className="p-6 text-muted-foreground">Характеристика не найдена</div>
 
-  return <AttributeGroupSave entity={entity} onSuccess={() => { queryClient.invalidateQueries({ queryKey: attributeGroupKeys.key() }); router.push('/attributes') }} onCancel={() => router.push('/attributes')} />
+  return <AttributeGroupSave entity={entity} onSuccess={() => { queryClient.invalidateQueries({ queryKey: attributeGroupKeys.key() }); router.push('/specs') }} onCancel={() => router.push('/specs')} />
 }

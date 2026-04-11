@@ -4,6 +4,7 @@ import { useEffect } from 'react'
 import { useForm, Controller } from 'react-hook-form'
 import type { FilterEmits } from '@/shared/api/_common'
 import type { UserDtoParams } from '@/entities/user'
+import { ROLE_OPTIONS } from '@/shared/lib/roles'
 import { FormItem, BaseSelect } from '@/shared/ui/form'
 import { Input } from '@/shared/ui/shadcn/input'
 import { Button } from '@/shared/ui/shadcn/button'
@@ -31,7 +32,7 @@ export default function UserFilter({ params, onFilter }: Props) {
       )} />
       <Controller name="role" control={control} render={({ field }) => (
         <FormItem label="Роль" className="w-44">
-          <BaseSelect value={field.value} options={[{label:'Админ', value:'ADMIN'}, {label:'Редактор', value:'EDITOR'}, {label:'Просмотр', value:'VIEWER'}]} onChange={field.onChange} placeholder="Все" allowClear />
+          <BaseSelect value={field.value} options={ROLE_OPTIONS} onChange={field.onChange} placeholder="Все" allowClear />
         </FormItem>
       )} />
       <Controller name="isActive" control={control} render={({ field }) => (

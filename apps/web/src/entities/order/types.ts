@@ -10,5 +10,5 @@ export type CreateOrderDto = {
   deliveryAddress: string
   comment: string
   promoCode: Nullable<string>
-  items: { productId: string; variantId?: string; quantity: number }[]
+  items: { productId: string; quantity: number }[]
 }

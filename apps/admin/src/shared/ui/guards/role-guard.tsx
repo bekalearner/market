@@ -1,14 +1,12 @@
 'use client'
 
 import { useQuery } from '@tanstack/react-query'
-import { api } from '@/shared/api/client'
+import { authService } from '@/shared/api/auth'
 import { hasAccess, type Role } from '@/shared/lib/roles'
 import { ShieldAlert } from 'lucide-react'
 
-const authApi = { me: () => api.get('/admin/auth/me').then((r) => r.data.data ?? r.data) };
-
 export function RoleGuard({ minRole, children }: { minRole: Role; children: React.ReactNode }) {
-  const { data: user } = useQuery({ queryKey: ['me'], queryFn: authApi.me, retry: false });
+  const { data: user } = useQuery({ queryKey: ['me'], queryFn: authService.me, retry: false });
 
   if (!user) return null;
   if (hasAccess(user.role, minRole)) return <>{children}</>;

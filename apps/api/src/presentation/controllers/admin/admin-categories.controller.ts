@@ -11,7 +11,7 @@ import { CategoryItemResponse, ApiSuccessResponse, ApiErrorResponse } from '../.
 @ApiBearerAuth('JWT')
 @Controller('admin/categories')
 @UseGuards(JwtAuthGuard, RolesGuard)
-@Roles('ADMIN', 'EDITOR')
+@Roles('EDITOR')
 export class AdminCategoriesController {
   constructor(
     private readonly listCategories: ListCategoriesFlatHandler,

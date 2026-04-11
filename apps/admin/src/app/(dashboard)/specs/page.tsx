@@ -31,15 +31,15 @@ export default function AttributeGroupsPage() {
     id: 'actions', header: '',
     cell: ({ row }) => (
       <RowActions
-        onEdit={() => router.push(`/attributes/${row.original.id}/edit`)}
-        onDelete={() => remove(row.original.id, { onSuccess: () => { handleSuccess(); toast.success('Группа удалена') } })}
-        deleteTitle="Удалить группу атрибутов?"
+        onEdit={() => router.push(`/specs/${row.original.id}/edit`)}
+        onDelete={() => remove(row.original.id, { onSuccess: () => { handleSuccess(); toast.success('Характеристика удалена') } })}
+        deleteTitle="Удалить характеристику?"
       />
     ),
   }
 
   return (
-    <Page title="Атрибуты" actions={<Button asChild><Link href="/attributes/new"><Plus className="h-4 w-4" /> Добавить группу</Link></Button>}>
+    <Page title="Характеристики" actions={<Button asChild><Link href="/specs/new"><Plus className="h-4 w-4" /> Добавить</Link></Button>}>
       <ListLoader ref={ref} params={attributeGroupParams()} options={listOptions}>
         {({ params, data, isLoading, handleFilter }) => (
           <>
@@ -52,8 +52,14 @@ export default function AttributeGroupsPage() {
               </form>
             </FilterWrapper>
             {isLoading ? <div className="space-y-2">{Array.from({ length: 5 }).map((_, i) => <Skeleton key={i} className="h-[72px] md:h-12 w-full rounded-xl" />)}</div> : (
-              <DataTable data={data?.data ?? []} columns={[...attributeGroupColumns(), actionColumn]} selectable renderCard={(item) => <AttributeGroupMobileCard item={item as (AttributeGroup & { categoriesCount?: number })} />} onRowClick={(row: { id: string }) => router.push(`/attributes/${row.id}/edit`)}
-                toolbar={(ids) => <BatchDeleteButton ids={ids} onDelete={(id) => attributeGroupService.remove(id)} entityName="групп атрибутов" onSuccess={handleSuccess} />} />
+              <DataTable data={data?.data ?? []} columns={[...attributeGroupColumns(), actionColumn]} selectable renderCard={(item) => (
+                  <AttributeGroupMobileCard
+                    item={item as (AttributeGroup & { categoriesCount?: number })}
+                    onEdit={() => router.push(`/specs/${(item as AttributeGroup).id}/edit`)}
+                    onDelete={() => remove((item as AttributeGroup).id, { onSuccess: () => { handleSuccess(); toast.success('Характеристика удалена') } })}
+                  />
+                )} onRowClick={(row: { id: string }) => router.push(`/specs/${row.id}/edit`)}
+                toolbar={(ids) => <BatchDeleteButton ids={ids} onDelete={(id) => attributeGroupService.remove(id)} entityName="характеристик" onSuccess={handleSuccess} />} />
             )}
           </>
         )}

@@ -11,7 +11,7 @@ export function Footer() {
   const storeName = settings?.storeName || 'Market';
 
   return (
-    <footer className="bg-dark text-white mt-12">
+    <footer className="bg-[#111113] text-white mt-12">
       <div className="container py-10">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
           {/* Logo */}

@@ -27,7 +27,6 @@ export const productDefaultValues = (dto: Nullable<Product>): ProductDataDto => 
   },
   images: dto?.images?.map((i) => ({ url: i.url, alt: i.alt, sortOrder: i.sortOrder, isPrimary: i.isPrimary })) ?? [],
   attributes: dto?.attributes?.map((a) => ({ attributeGroupId: a.attributeGroupId ?? null, name: a.name, value: a.value, sortOrder: a.sortOrder })) ?? [],
-  variants: dto?.variants?.map((v) => ({ name: v.name, price: v.price, oldPrice: v.oldPrice, inStock: v.inStock, isDefault: v.isDefault, sortOrder: v.sortOrder })) ?? [],
 })
 
 export function productFormSchema() {
@@ -46,6 +45,5 @@ export function productFormSchema() {
     }),
     images: z.array(z.object({ url: $rules.requiredStr(), alt: z.string().optional(), sortOrder: z.number(), isPrimary: z.boolean() })),
     attributes: z.array(z.object({ attributeGroupId: z.string().nullable().optional(), name: $rules.requiredStr(), value: z.string(), sortOrder: z.number() })),
-    variants: z.array(z.object({ name: $rules.requiredStr(), price: $rules.requiredPrice(), oldPrice: z.coerce.number().nullable().optional(), inStock: z.boolean(), isDefault: z.boolean(), sortOrder: z.number() })),
   })
 }

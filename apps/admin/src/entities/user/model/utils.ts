@@ -17,7 +17,7 @@ export const userDefaultValues = (dto: Nullable<User>) => ({
   displayName: dto?.displayName ?? '',
   password: '',
   confirmPassword: '',
-  role: dto?.role ?? 'VIEWER',
+  role: dto?.role ?? 'SELLER',
   isActive: dto?.isActive ?? true,
 })
 

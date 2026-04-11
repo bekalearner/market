@@ -17,7 +17,7 @@ export default function ContactsView() {
   ].filter(Boolean) as { icon: React.ComponentType<{ className?: string }>; label: string; value: string }[];
 
   const mapUrl = settings?.mapLat && settings?.mapLng
-    ? `https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2924!2d${settings.mapLng}!3d${settings.mapLat}!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2z!5e0!3m2!1sru!2skg!4v1`
+    ? `https://maps.google.com/maps?q=${settings.mapLat},${settings.mapLng}&z=16&output=embed&hl=ru`
     : null;
 
   return (
@@ -28,7 +28,7 @@ export default function ContactsView() {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
         <div className="space-y-4">
           {contactItems.map((item) => (
-            <div key={item.label} className="flex items-start gap-4 rounded-xl border border-border bg-white p-4">
+            <div key={item.label} className="flex items-start gap-4 rounded-xl border border-border bg-surface p-4">
               <item.icon className="h-6 w-6 text-primary shrink-0 mt-0.5" />
               <div>
                 <p className="text-xs text-secondary">{item.label}</p>

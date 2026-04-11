@@ -17,7 +17,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/shared/ui/shadcn/car
 import { Separator } from '@/shared/ui/shadcn/separator'
 import { Save } from 'lucide-react'
 
-type Props = { entity: Nullable<DeliveryMethod>; onSuccess: () => void; onCancel: () => void }
+type Props = { entity: Nullable<DeliveryMethod>; onSuccess: (createdId?: string) => void; onCancel: () => void }
 
 export default function DeliveryMethodSave({ entity, onSuccess, onCancel }: Props) {
   const form = useForm({ resolver: zodResolver(deliveryMethodFormSchema()), defaultValues: deliveryMethodDefaultValues(entity) })
@@ -31,9 +31,13 @@ export default function DeliveryMethodSave({ entity, onSuccess, onCancel }: Prop
 
   const onSubmit = handleSubmit(async (data) => {
     try {
-      if (entity?.id) { await editMutation.mutateAsync({ id: entity.id, data }); toast.success('Метод доставки обновлён') }
-      else { await addMutation.mutateAsync(data as DeliveryMethodDataDto); toast.success('Метод доставки создан') }
-      if (closeRef.current) onSuccess()
+      if (entity?.id) {
+        await editMutation.mutateAsync({ id: entity.id, data }); toast.success('Метод доставки обновлён')
+        if (closeRef.current) onSuccess()
+      } else {
+        const created = await addMutation.mutateAsync(data as DeliveryMethodDataDto); toast.success('Метод доставки создан')
+        onSuccess(closeRef.current ? undefined : (created as { id: string })?.id)
+      }
     } catch { toast.error('Ошибка при сохранении') }
   })
 
@@ -84,6 +88,15 @@ export default function DeliveryMethodSave({ entity, onSuccess, onCancel }: Prop
           <Card>
             <CardHeader><CardTitle>Статус</CardTitle></CardHeader>
             <CardContent className="space-y-4">
+              <Controller name="requiresAddress" control={control} render={({ field }) => (
+                <div className="flex items-center justify-between">
+                  <div>
+                    <Label>Требуется адрес</Label>
+                    <p className="text-xs text-muted-foreground mt-0.5">Клиент должен указать адрес при оформлении</p>
+                  </div>
+                  <Switch checked={field.value} onCheckedChange={field.onChange} />
+                </div>
+              )} />
               <Controller name="isActive" control={control} render={({ field }) => (
                 <div className="flex items-center justify-between"><Label>Активен</Label><Switch checked={field.value} onCheckedChange={field.onChange} /></div>
               )} />

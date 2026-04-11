@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { IProductRepository, ProductListOptions, ProductListResult } from '../../../domain/catalog/repositories/product.repository';
-import { ProductEntity, ProductImageEntity, ProductAttributeEntity, ProductVariantEntity, type ProductLabel } from '../../../domain/catalog/entities/product.entity';
+import { ProductEntity, ProductImageEntity, ProductAttributeEntity, type ProductLabel } from '../../../domain/catalog/entities/product.entity';
 
 const MAX_PAGE_LIMIT = 100;
 
@@ -16,8 +16,7 @@ export class PrismaProductRepository implements IProductRepository {
 
   private readonly includeDetail = {
     images: { orderBy: { sortOrder: 'asc' as const } },
-    attributes: { orderBy: { sortOrder: 'asc' as const } },
-    variants: { orderBy: { sortOrder: 'asc' as const } },
+    attributes: { orderBy: { sortOrder: 'asc' as const }, include: { attributeGroup: { select: { unit: true } } } },
     relatedTo: { select: { id: true } },
     category: { select: { id: true, name: true, slug: true } },
   };
@@ -30,8 +29,7 @@ export class PrismaProductRepository implements IProductRepository {
   private toEntity(data: Record<string, unknown>): ProductEntity {
     const d = data as Record<string, unknown> & {
       images?: { id: string; url: string; alt: string | null; sortOrder: number; isPrimary: boolean }[];
-      attributes?: { id: string; attributeGroupId: string | null; name: string; value: string; sortOrder: number }[];
-      variants?: { id: string; name: string; price: unknown; oldPrice: unknown; inStock: boolean; isDefault: boolean; sortOrder: number }[];
+      attributes?: { id: string; attributeGroupId: string | null; name: string; value: string; sortOrder: number; attributeGroup?: { unit: string | null } | null }[];
       relatedTo?: { id: string }[];
       category?: { id: string; name: string; slug?: string } | null;
     };
@@ -50,8 +48,7 @@ export class PrismaProductRepository implements IProductRepository {
       d.isActive as boolean,
       { title: d.metaTitle as string | null, description: d.metaDesc as string | null },
       (d.images || []).map((i) => new ProductImageEntity(i.id, i.url, i.alt, i.sortOrder, i.isPrimary)),
-      (d.attributes || []).map((a) => new ProductAttributeEntity(a.id, a.attributeGroupId ?? null, a.name, a.value, a.sortOrder)),
-      (d.variants || []).map((v) => new ProductVariantEntity(v.id, v.name, Number(v.price), v.oldPrice ? Number(v.oldPrice) : null, v.inStock, v.isDefault, v.sortOrder)),
+      (d.attributes || []).map((a) => new ProductAttributeEntity(a.id, a.attributeGroupId ?? null, a.name, a.value, a.attributeGroup?.unit ?? null, a.sortOrder)),
       (d.relatedTo || []).map((r) => r.id),
       d.createdAt as Date,
       d.updatedAt as Date,
@@ -125,7 +122,6 @@ export class PrismaProductRepository implements IProductRepository {
         isActive: entity.isActive, metaTitle: entity.meta?.title ?? null, metaDesc: entity.meta?.description ?? null,
         images: { create: entity.images?.map((i) => ({ url: i.url, alt: i.alt, sortOrder: i.sortOrder, isPrimary: i.isPrimary })) || [] },
         attributes: { create: entity.attributes?.map((a) => ({ attributeGroupId: a.attributeGroupId, name: a.name, value: a.value, sortOrder: a.sortOrder })) || [] },
-        variants: { create: entity.variants?.map((v) => ({ name: v.name, price: v.price, oldPrice: v.oldPrice, inStock: v.inStock, isDefault: v.isDefault, sortOrder: v.sortOrder })) || [] },
         relatedTo: entity.relatedProductIds?.length ? { connect: entity.relatedProductIds.map((id) => ({ id })) } : undefined,
       },
       include: this.includeDetail,
@@ -152,10 +148,6 @@ export class PrismaProductRepository implements IProductRepository {
     if (entity.attributes) {
       await this.prisma.productAttribute.deleteMany({ where: { productId: id } });
       data.attributes = { create: entity.attributes.map((a) => ({ attributeGroupId: a.attributeGroupId, name: a.name, value: a.value, sortOrder: a.sortOrder })) };
-    }
-    if (entity.variants) {
-      await this.prisma.productVariant.deleteMany({ where: { productId: id } });
-      data.variants = { create: entity.variants.map((v) => ({ name: v.name, price: v.price, oldPrice: v.oldPrice, inStock: v.inStock, isDefault: v.isDefault, sortOrder: v.sortOrder })) };
     }
     if (entity.relatedProductIds) {
       data.relatedTo = { set: entity.relatedProductIds.map((rid) => ({ id: rid })) };

@@ -3,9 +3,7 @@ import { persist } from 'zustand/middleware';
 
 export interface CartItem {
   productId: string;
-  variantId?: string;
   name: string;
-  variantName?: string;
   price: number;
   oldPrice?: number | null;
   image: string;
@@ -17,8 +15,8 @@ export interface CartItem {
 interface CartStore {
   items: CartItem[];
   addItem: (item: Omit<CartItem, 'quantity'> & { quantity?: number }) => void;
-  removeItem: (productId: string, variantId?: string) => void;
-  updateQuantity: (productId: string, quantity: number, variantId?: string) => void;
+  removeItem: (productId: string) => void;
+  updateQuantity: (productId: string, quantity: number) => void;
   clearCart: () => void;
   totalItems: () => number;
   subtotal: () => number;
@@ -31,24 +29,24 @@ export const useCartStore = create<CartStore>()(
 
       addItem: (item) => {
         const items = get().items;
-        const existing = items.find((i) => i.productId === item.productId && i.variantId === item.variantId);
+        const existing = items.find((i) => i.productId === item.productId);
         if (existing) {
-          set({ items: items.map((i) => i.productId === item.productId && i.variantId === item.variantId ? { ...i, quantity: i.quantity + (item.quantity || 1) } : i) });
+          set({ items: items.map((i) => i.productId === item.productId ? { ...i, quantity: i.quantity + (item.quantity || 1) } : i) });
         } else {
           set({ items: [...items, { ...item, quantity: item.quantity || 1 }] });
         }
       },
 
-      removeItem: (productId, variantId) => {
-        set({ items: get().items.filter((i) => !(i.productId === productId && i.variantId === variantId)) });
+      removeItem: (productId) => {
+        set({ items: get().items.filter((i) => i.productId !== productId) });
       },
 
-      updateQuantity: (productId, quantity, variantId) => {
+      updateQuantity: (productId, quantity) => {
         if (quantity <= 0) {
-          get().removeItem(productId, variantId);
+          get().removeItem(productId);
           return;
         }
-        set({ items: get().items.map((i) => i.productId === productId && i.variantId === variantId ? { ...i, quantity } : i) });
+        set({ items: get().items.map((i) => i.productId === productId ? { ...i, quantity } : i) });
       },
 
       clearCart: () => set({ items: [] }),

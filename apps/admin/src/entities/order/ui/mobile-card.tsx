@@ -1,4 +1,5 @@
 import { Badge } from '@/shared/ui/shadcn/badge'
+import { formatPrice } from '@market/shared-utils'
 import type { Order } from '../types'
 
 const statusMap: Record<string, { label: string; cls: string }> = {
@@ -20,7 +21,7 @@ export function OrderMobileCard({ item }: { item: Order }) {
       </div>
       <div className="flex items-center justify-between">
         <span className="text-sm">{item.firstName} {item.lastName}</span>
-        <span className="text-sm font-semibold">{Number(item.total).toLocaleString('ru-RU')} сом</span>
+        <span className="text-sm font-semibold">{formatPrice(Number(item.total))}</span>
       </div>
       <div className="flex items-center justify-between text-xs text-muted-foreground">
         <span>{item.phone}</span>

@@ -4,7 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
 import { CircleCheckBig, Clock, Package, CheckCircle2 } from 'lucide-react';
 import { Button } from '@/shared/ui/Button';
-import { formatPrice } from '@/shared/lib/format';
+import { formatPrice } from '@market/shared-utils';
 import { orderService } from '@/entities/order';
 import { cn } from '@/shared/lib/cn';
 import { settingsApi } from '@/shared/api/queries';
@@ -43,7 +43,7 @@ export default function OrderSuccessView() {
         <Logo logoUrl={settings?.logoUrl} storeName={settings?.storeName} />
       </div>
 
-      <div className="max-w-md w-full text-center bg-white rounded-2xl p-8 shadow-sm border border-[#E5E5E5]">
+      <div className="max-w-md w-full text-center bg-surface rounded-2xl p-8 shadow-sm border border-[#E5E5E5]">
         <div className="flex justify-center mb-5">
           <div className="flex h-16 w-16 items-center justify-center rounded-full bg-green-50">
             <CircleCheckBig className="h-10 w-10 text-[#22C55E]" strokeWidth={1.5} />

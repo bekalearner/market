@@ -1,5 +1,7 @@
 import { Package } from 'lucide-react'
 import { Badge } from '@/shared/ui/shadcn/badge'
+import { formatPrice } from '@market/shared-utils'
+import { RowActions } from '@/shared/ui/data'
 import type { ProductListItem } from '../types'
 
 const labelMap: Record<string, { label: string; cls: string }> = {
@@ -8,7 +10,13 @@ const labelMap: Record<string, { label: string; cls: string }> = {
   SALE: { label: 'Акция', cls: 'bg-red-500 text-white' },
 }
 
-export function ProductMobileCard({ item }: { item: ProductListItem }) {
+type Props = {
+  item: ProductListItem
+  onEdit?: () => void
+  onDelete?: () => void
+}
+
+export function ProductMobileCard({ item, onEdit, onDelete }: Props) {
   const img = item.image?.url
   const discount = item.oldPrice && item.oldPrice > item.price
     ? Math.round(((item.oldPrice - item.price) / item.oldPrice) * 100)
@@ -30,11 +38,10 @@ export function ProductMobileCard({ item }: { item: ProductListItem }) {
         <div className="flex-1 min-w-0">
           <p className="text-[13px] font-medium leading-snug line-clamp-2">{item.name}</p>
           <div className="flex items-baseline gap-2 mt-1">
-            <span className="text-base font-bold">{item.price.toLocaleString('ru-RU')}</span>
+            <span className="text-base font-bold">{formatPrice(item.price)}</span>
             {item.oldPrice != null && item.oldPrice > 0 && (
-              <span className="text-xs text-muted-foreground line-through">{item.oldPrice.toLocaleString('ru-RU')}</span>
+              <span className="text-xs text-muted-foreground line-through">{formatPrice(item.oldPrice)}</span>
             )}
-            <span className="text-[11px] text-muted-foreground">сом</span>
           </div>
           <div className="flex items-center gap-1.5 mt-1.5 flex-wrap">
             {(item.labels || []).map((l) => {
@@ -48,6 +55,9 @@ export function ProductMobileCard({ item }: { item: ProductListItem }) {
         </div>
 
         <div className="flex flex-col items-end gap-1 shrink-0">
+          {(onEdit || onDelete) && (
+            <RowActions onEdit={onEdit} onDelete={onDelete} deleteTitle="Удалить товар?" />
+          )}
           <div className="flex items-center gap-1">
             <span className={`h-1.5 w-1.5 rounded-full ${item.inStock ? 'bg-green-500' : 'bg-red-400'}`} />
             <span className="text-[10px] text-muted-foreground">{item.inStock ? 'Есть' : 'Нет'}</span>

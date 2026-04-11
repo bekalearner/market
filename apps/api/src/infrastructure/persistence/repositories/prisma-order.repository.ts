@@ -17,6 +17,7 @@ export class PrismaOrderRepository implements IOrderRepository {
 
   private readonly includeItems = {
     items: {
+      orderBy: { id: 'asc' as const },
       include: { product: { select: { slug: true, images: { where: { isPrimary: true }, take: 1 } } } },
     },
     deliveryMethod: true,
@@ -34,7 +35,7 @@ export class PrismaOrderRepository implements IOrderRepository {
       data.comment, data.promoCodeId, data.promoCode || data.promoCodeRef?.code || null,
       Number(data.discount), Number(data.subtotal), Number(data.total),
       (data.items || []).map((i) => new OrderItemEntity(
-        i.id, i.productId, i.variantId, i.name, i.variantName,
+        i.id, i.productId, i.name,
         Number(i.price), i.quantity, Number(i.total),
       )),
       data.createdAt, data.updatedAt,
@@ -75,7 +76,7 @@ export class PrismaOrderRepository implements IOrderRepository {
     const [items, total] = await Promise.all([
       this.prisma.order.findMany({
         where, skip: (page - 1) * limit, take: limit, orderBy,
-        include: { items: true, deliveryMethod: true, paymentMethod: true, promoCodeRef: true },
+        include: { items: { orderBy: { id: 'asc' } }, deliveryMethod: true, paymentMethod: true, promoCodeRef: true },
       }),
       this.prisma.order.count({ where }),
     ]);
@@ -86,7 +87,7 @@ export class PrismaOrderRepository implements IOrderRepository {
     const orders = await this.prisma.order.findMany({
       where: { status: status as OrderStatus },
       take: limit, orderBy: { createdAt: 'desc' },
-      include: { items: true, deliveryMethod: true, paymentMethod: true },
+      include: { items: { orderBy: { id: 'asc' } }, deliveryMethod: true, paymentMethod: true },
     });
     return orders.map((o) => this.toEntity(o));
   }
@@ -106,8 +107,8 @@ export class PrismaOrderRepository implements IOrderRepository {
         discount: entity.discount, subtotal: entity.subtotal, total: entity.total,
         items: {
           create: entity.items.map((i) => ({
-            productId: i.productId, variantId: i.variantId,
-            name: i.name, variantName: i.variantName,
+            productId: i.productId,
+            name: i.name,
             price: i.price, quantity: i.quantity, total: i.total,
           })),
         },
@@ -193,7 +194,7 @@ export class PrismaOrderRepository implements IOrderRepository {
   async getLatestOrders(limit: number) {
     const orders = await this.prisma.order.findMany({
       take: limit, orderBy: { createdAt: 'desc' },
-      include: { items: true },
+      include: { items: { orderBy: { id: 'asc' } } },
     });
     return orders.map((o) => this.toEntity(o));
   }

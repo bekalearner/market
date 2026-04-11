@@ -10,7 +10,7 @@ import { ReportItemResponse, ApiErrorResponse } from '../../dto/api-response.dto
 @ApiBearerAuth('JWT')
 @Controller('admin/reports')
 @UseGuards(JwtAuthGuard, RolesGuard)
-@Roles('ADMIN', 'EDITOR')
+@Roles('ADMIN')
 export class AdminReportController {
   constructor(private readonly salesReport: GetSalesReportHandler) {}
 

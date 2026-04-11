@@ -12,9 +12,9 @@ export default function NewPaymentMethodPage() {
   return (
     <PaymentMethodSave
       entity={null}
-      onSuccess={() => {
+      onSuccess={(createdId) => {
         queryClient.invalidateQueries({ queryKey: paymentMethodKeys.key() })
-        router.push('/payment-methods')
+        router.push(createdId ? `/payment-methods/${createdId}/edit` : '/payment-methods')
       }}
       onCancel={() => router.push('/payment-methods')}
     />

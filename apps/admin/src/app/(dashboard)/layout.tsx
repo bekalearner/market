@@ -4,47 +4,47 @@ import { useRouter, usePathname } from 'next/navigation';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTheme } from 'next-themes';
 import Link from 'next/link';
+import { toast } from 'sonner';
 import { api } from '@/shared/api/client';
+import { authService } from '@/shared/api/auth';
 import { getPrimaryColorHsl } from '@market/shared-utils';
 import { useSettingsQuery } from '@/entities/settings';
-
-const authApi = {
-  me: () => api.get('/admin/auth/me').then((r) => r.data.data ?? r.data),
-};
+import { PasswordInput } from '@/shared/ui/shadcn/password-input';
+import { Label } from '@/shared/ui/shadcn/label';
 import { cn } from '@/shared/lib/utils';
 import { Button } from '@/shared/ui/shadcn/button';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/shared/ui/shadcn/dropdown-menu';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/shared/ui/shadcn/tooltip';
-import { LayoutDashboard, Package, Grid3X3, SlidersHorizontal, ShoppingCart, Ticket, Image, HelpCircle, Info, Truck, CreditCard, Users, Settings, LogOut, Menu, Sun, Moon, Monitor, PanelLeftClose, PanelLeft, ShieldAlert, BarChart3 } from 'lucide-react';
+import { LayoutDashboard, Package, Grid3X3, SlidersHorizontal, ShoppingCart, Ticket, Image, HelpCircle, Info, Truck, CreditCard, Users, Settings, LogOut, Menu, Sun, Moon, Monitor, PanelLeftClose, PanelLeft, ShieldAlert, BarChart3, KeyRound } from 'lucide-react';
 import { Badge } from '@/shared/ui/shadcn/badge';
 import { Logo } from '@/shared/ui/logo';
 
 import { hasAccess, type Role } from '@/shared/lib/roles';
 
-type NavItem = { href: string; icon: React.ComponentType<{ className?: string }>; label: string; minRole?: Role; badge?: React.ReactNode };
-type NavGroup = { title: string; items: NavItem[]; minRole?: Role };
+type NavItem = { href: string; icon: React.ComponentType<{ className?: string }>; label: string; access?: Role | Role[]; badge?: React.ReactNode };
+type NavGroup = { title: string; items: NavItem[]; access?: Role | Role[] };
 
 const navGroups: NavGroup[] = [
   {
     title: '',
     items: [
       { href: '/', icon: LayoutDashboard, label: 'Главная' },
-      { href: '/orders', icon: ShoppingCart, label: 'Заказы' },
-      { href: '/reports', icon: BarChart3, label: 'Отчёты', minRole: 'EDITOR' },
+      { href: '/orders', icon: ShoppingCart, label: 'Заказы', access: 'SELLER' },
+      { href: '/reports', icon: BarChart3, label: 'Отчёты', access: 'ADMIN' },
     ],
   },
   {
     title: 'Каталог',
-    minRole: 'EDITOR',
+    access: 'EDITOR',
     items: [
       { href: '/products', icon: Package, label: 'Товары' },
       { href: '/categories', icon: Grid3X3, label: 'Категории' },
-      { href: '/attributes', icon: SlidersHorizontal, label: 'Атрибуты' },
+      { href: '/specs', icon: SlidersHorizontal, label: 'Характеристики' },
     ],
   },
   {
     title: 'Маркетинг',
-    minRole: 'EDITOR',
+    access: 'EDITOR',
     items: [
       { href: '/promotions/promo-codes', icon: Ticket, label: 'Промокоды' },
       { href: '/banners', icon: Image, label: 'Баннеры' },
@@ -52,7 +52,7 @@ const navGroups: NavGroup[] = [
   },
   {
     title: 'Настройки',
-    minRole: 'EDITOR',
+    access: 'EDITOR',
     items: [
       { href: '/delivery-methods', icon: Truck, label: 'Доставка' },
       { href: '/payment-methods', icon: CreditCard, label: 'Оплата' },
@@ -62,7 +62,7 @@ const navGroups: NavGroup[] = [
   },
   {
     title: 'Администрирование',
-    minRole: 'ADMIN',
+    access: 'ADMIN',
     items: [
       { href: '/users', icon: Users, label: 'Пользователи' },
       { href: '/settings', icon: Settings, label: 'Настройки' },
@@ -93,6 +93,64 @@ function ThemeToggle() {
   );
 }
 
+function ForceChangePassword({ onSuccess, onLogout }: { onSuccess: () => void; onLogout: () => void }) {
+  const [newPwd, setNewPwd] = useState('');
+  const [confirmPwd, setConfirmPwd] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError('');
+    if (newPwd.length < 6) { setError('Минимум 6 символов'); return; }
+    if (newPwd !== confirmPwd) { setError('Пароли не совпадают'); return; }
+
+    const oldPassword = sessionStorage.getItem('tempPassword') || '';
+    if (!oldPassword) { setError('Сессия истекла. Перезайдите'); return; }
+
+    setLoading(true);
+    try {
+      await authService.changePassword(oldPassword, newPwd);
+      sessionStorage.removeItem('tempPassword');
+      toast.success('Пароль изменён');
+      onSuccess();
+    } catch {
+      setError('Ошибка при смене пароля');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="min-h-screen flex items-center justify-center bg-muted/50">
+      <div className="w-full max-w-sm rounded-xl border bg-card p-6 shadow-sm space-y-4">
+        <div className="text-center">
+          <KeyRound className="h-10 w-10 text-primary mx-auto mb-2" />
+          <h1 className="text-lg font-bold">Смена пароля</h1>
+          <p className="text-sm text-muted-foreground mt-1">Установите новый пароль для вашего аккаунта</p>
+        </div>
+        <form onSubmit={handleSubmit} className="space-y-3">
+          <div className="space-y-1.5">
+            <Label>Новый пароль</Label>
+            <PasswordInput value={newPwd} onChange={(e) => setNewPwd(e.target.value)} placeholder="Минимум 6 символов" autoFocus />
+          </div>
+          <div className="space-y-1.5">
+            <Label>Подтверждение</Label>
+            <PasswordInput value={confirmPwd} onChange={(e) => setConfirmPwd(e.target.value)} placeholder="Повторите новый пароль" />
+          </div>
+          {error && <p className="text-sm text-destructive">{error}</p>}
+          <Button type="submit" className="w-full" disabled={loading}>
+            {loading ? 'Сохранение...' : 'Установить пароль'}
+          </Button>
+          <Button type="button" variant="ghost" className="w-full text-muted-foreground" onClick={onLogout}>
+            <LogOut className="h-4 w-4 mr-2" /> Выйти
+          </Button>
+        </form>
+      </div>
+    </div>
+  );
+}
+
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -114,17 +172,18 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 
   const { data: user, isLoading, error } = useQuery({
     queryKey: ['me'],
-    queryFn: authApi.me,
+    queryFn: authService.me,
     retry: false,
   });
 
   const { data: settings } = useSettingsQuery();
 
+  const canSeeOrders = !!user && hasAccess(user.role, 'SELLER');
   const { data: orderCounts } = useQuery({
     queryKey: ['order-counts'],
     queryFn: () => api.get('/admin/orders/counts').then((r) => r.data.data ?? r.data),
     refetchInterval: 30_000,
-    enabled: !!user,
+    enabled: canSeeOrders,
   });
 
   const newOrdersCount = orderCounts?.NEW ?? 0;
@@ -146,26 +205,33 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     try { localStorage.setItem('market-primary', settings.primaryColor); } catch {}
   }, [settings?.primaryColor]);
 
-  if (isLoading) return <div className="flex items-center justify-center min-h-screen">Загрузка...</div>;
-  if (!user) return null;
-  const visibleGroups = navGroups
-    .filter((g) => hasAccess(user.role, g.minRole))
-    .map((g) => ({ ...g, items: g.items.filter((i) => hasAccess(user.role, i.minRole)) }))
-    .filter((g) => g.items.length > 0);
-
-  // Route-level access control
-  const editorPaths = ['/products', '/categories', '/attributes', '/promotions', '/banners', '/delivery-methods', '/payment-methods', '/faq', '/about', '/reports'];
-  const adminPaths = ['/users', '/settings'];
-  const isBlockedRoute =
-    (editorPaths.some((p) => pathname.startsWith(p)) && !hasAccess(user.role, 'EDITOR')) ||
-    (adminPaths.some((p) => pathname.startsWith(p)) && !hasAccess(user.role, 'ADMIN'));
-
   const logout = () => {
     queryClient.clear();
     sessionStorage.removeItem('accessToken');
     localStorage.removeItem('refreshToken');
     router.push('/login');
   };
+
+  if (isLoading) return <div className="flex items-center justify-center min-h-screen">Загрузка...</div>;
+  if (!user) return null;
+
+  if (user.mustChangePass) {
+    return <ForceChangePassword onSuccess={() => queryClient.invalidateQueries({ queryKey: ['me'] })} onLogout={logout} />;
+  }
+  const visibleGroups = navGroups
+    .filter((g) => hasAccess(user.role, g.access))
+    .map((g) => ({ ...g, items: g.items.filter((i) => hasAccess(user.role, i.access)) }))
+    .filter((g) => g.items.length > 0);
+
+  // Route-level access control
+  const routeAccess: [string[], Role | Role[]][] = [
+    [['/orders'], 'SELLER'],
+    [['/products', '/categories', '/specs', '/promotions', '/banners', '/delivery-methods', '/payment-methods', '/faq', '/about'], 'EDITOR'],
+    [['/reports', '/users', '/settings'], 'ADMIN'],
+  ];
+  const isBlockedRoute = routeAccess.some(([paths, access]) =>
+    paths.some((p) => pathname.startsWith(p)) && !hasAccess(user.role, access),
+  );
 
   return (
     <div className="flex min-h-screen">
@@ -290,9 +356,14 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                 <p className="text-xs text-muted-foreground">{user.username}</p>
               </DropdownMenuLabel>
               <DropdownMenuSeparator />
-              <DropdownMenuItem onClick={() => router.push('/settings')}>
-                <Settings className="h-4 w-4" /> Настройки
+              <DropdownMenuItem onClick={() => router.push('/profile')}>
+                <Users className="h-4 w-4" /> Мой профиль
               </DropdownMenuItem>
+              {hasAccess(user.role, 'ADMIN') && (
+                <DropdownMenuItem onClick={() => router.push('/settings')}>
+                  <Settings className="h-4 w-4" /> Настройки
+                </DropdownMenuItem>
+              )}
               <DropdownMenuSeparator />
               <DropdownMenuItem onClick={logout} className="text-destructive focus:text-destructive">
                 <LogOut className="h-4 w-4" /> Выйти

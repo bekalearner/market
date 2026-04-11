@@ -9,7 +9,7 @@ export class PrismaDeliveryMethodRepository implements IDeliveryMethodRepository
   constructor(private readonly prisma: PrismaService) {}
 
   private toEntity(data: PrismaDeliveryMethod): DeliveryMethodEntity {
-    return new DeliveryMethodEntity(data.id, data.name, data.description, Number(data.price), data.freeFrom ? Number(data.freeFrom) : null, data.sortOrder, data.isActive);
+    return new DeliveryMethodEntity(data.id, data.name, data.description, Number(data.price), data.freeFrom ? Number(data.freeFrom) : null, data.requiresAddress, data.sortOrder, data.isActive);
   }
 
   async findById(id: string) {
@@ -44,13 +44,13 @@ export class PrismaDeliveryMethodRepository implements IDeliveryMethodRepository
   }
 
   async create(entity: Omit<DeliveryMethodEntity, 'id'>) {
-    const d = await this.prisma.deliveryMethod.create({ data: { name: entity.name, description: entity.description, price: entity.price, freeFrom: entity.freeFrom, sortOrder: entity.sortOrder || 0, isActive: entity.isActive ?? true } });
+    const d = await this.prisma.deliveryMethod.create({ data: { name: entity.name, description: entity.description, price: entity.price, freeFrom: entity.freeFrom, requiresAddress: entity.requiresAddress ?? false, sortOrder: entity.sortOrder || 0, isActive: entity.isActive ?? true } });
     return this.toEntity(d);
   }
 
   async update(id: string, entity: Partial<DeliveryMethodEntity>) {
     const data: Prisma.DeliveryMethodUpdateInput = {};
-    const fields = ['name', 'description', 'price', 'freeFrom', 'sortOrder', 'isActive'];
+    const fields = ['name', 'description', 'price', 'freeFrom', 'requiresAddress', 'sortOrder', 'isActive'];
     for (const f of fields) { if ((entity as Record<string, unknown>)[f] !== undefined) (data as Record<string, unknown>)[f] = (entity as Record<string, unknown>)[f]; }
     const d = await this.prisma.deliveryMethod.update({ where: { id }, data });
     return this.toEntity(d);
